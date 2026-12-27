@@ -8,7 +8,7 @@ An interactive guide to machine learning for curious adults. Move the sliders or
 Eight chapters, each built around one simple method that is still useful today, and a single new idea:
 
 1. Linear regression: electricity demand on cold days (**available**)
-2. Polynomial regression: the same city over a whole year, and overfitting
+2. Polynomial regression: the same city over a whole year, and overfitting (**available**)
 3. Logistic regression: spam filtering, boundaries and thresholds
 4. Regression tree: demand for shared bikes
 5. K-means: redrawing a photo with a few colours
@@ -29,7 +29,8 @@ Each chapter follows the same path: the method and its uses, the problem, the da
 ```
 index.html                 the cover: all eight chapters
 linear-regression.html     chapter 1 (one page per chapter, named after the method)
-polynomial-regression.html … neural-network.html   chapters 2 to 8, coming soon
+polynomial-regression.html chapter 2
+logistic-regression.html … neural-network.html   chapters 3 to 8, coming soon
 common.css, common.js      styles and code shared by every page
 fonts/                     hosted fonts (SIL Open Font License)
 tests/                     browser tests with Playwright and the real Pyodide
@@ -51,7 +52,7 @@ python3 -m venv .venv
 The website is a separate repository (`apbacalhau-site`). `.venv/bin/python tools/publish.py` runs the tests, then copies the published files into it; the website is then committed and pushed from there.
 
 ## Status
-Chapter 1 is online. Chapters 2 to 8 have their page and are coming soon.
+Chapters 1 and 2 are online. Chapters 3 to 8 have their page and are coming soon.
 
 ## Licence
 By Anna Paula Bacalhau, [apbacalhau.com](https://apbacalhau.com). Text: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code: MIT, see `LICENSE`. Fonts: SIL Open Font License, see `fonts/LICENSES.txt`.

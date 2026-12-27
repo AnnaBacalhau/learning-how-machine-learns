@@ -3,41 +3,153 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Polynomial regression (coming soon) · Learning how machine learns</title>
-<meta name="description" content="Chapter 2 of an interactive beginner's guide to machine learning: polynomial regression. Coming soon.">
-<meta property="og:title" content="Polynomial regression (coming soon) · Learning how machine learns">
-<meta property="og:description" content="Chapter 2 of an interactive beginner's guide to machine learning: polynomial regression. Coming soon.">
+<title>Polynomial regression · Learning how machine learns</title>
+<meta name="description" content="Chapter 2 of an interactive beginner's guide to machine learning. A curve learns electricity demand over a whole year. Move the sliders or edit real Python, and watch it overfit.">
+<meta property="og:title" content="Polynomial regression · Learning how machine learns">
+<meta property="og:description" content="Chapter 2 of an interactive beginner's guide to machine learning. A curve learns electricity demand over a whole year. Move the sliders or edit real Python, and watch it overfit.">
 <meta property="og:url" content="https://apbacalhau.com/learning-how-machine-learns/polynomial-regression.html">
 <link rel="canonical" href="https://apbacalhau.com/learning-how-machine-learns/polynomial-regression.html">
 <link rel="stylesheet" href="common.css">
+<style>
+#fit{height:clamp(270px,34vw,370px)}#errs{height:230px;cursor:pointer;touch-action:pan-y}#far{height:clamp(270px,34vw,370px)}
+.open{display:inline-block;width:.8em;height:.8em;border:2px solid var(--data);border-radius:50%;vertical-align:-.05em}
+</style>
 </head>
 <body data-chapter="polynomial-regression">
 
 <nav class="bar" aria-label="Guide"><div class="in">
   <a class="brand" href="./" title="All chapters">← <span>Learning how machine learns</span></a>
   <details class="menu" id="menu"><summary>Chapters</summary><ol id="menulist"></ol></details>
+  <div class="scroll"><a href="#method">The method</a><a href="#problem">The problem</a><a href="#data">The data</a><a href="#experiment">The code</a><a href="#limits">The limits</a><a href="#challenge">The challenge</a></div>
 </div></nav>
 
 <header class="band sun"><div class="in">
-  <p class="kicker">Chapter 2 of 8 · <span class="soon">Coming soon</span></p>
+  <p class="kicker">Chapter 2 of 8</p>
   <h1>Polynomial regression</h1>
-  <p class="lead">Can a curve follow electricity demand through cold winters and hot summers?</p>
+  <p class="lead">The same city, over a whole year. A curve can follow both the cold and the heat. But how much freedom should it have?</p>
 </div></header>
 
 <main>
-<section class="band"><div class="in">
+<section class="band" id="method"><div class="in">
+  <h2>The method: a line that is allowed to bend</h2>
   <div class="two">
     <div>
-      <h2>What this chapter will be about</h2>
-      <p>Back to the same city, but over a whole year. Cold days push demand up, and so do hot days, when air conditioning starts. A straight line cannot follow that shape. A curve can.</p>
-      <p>How flexible should the curve be? Too stiff, and it misses the shape. Too flexible, and it starts memorising the random ups and downs of the days it has seen.</p>
+      <p>A straight line follows one rule: demand changes by the same amount for each degree. Polynomial regression adds terms with <i>x</i>², <i>x</i>³ and so on. Each extra term lets the curve <b>bend once more</b>.</p>
+      <p>The highest power is the <b>degree</b>. Degree 1 is the straight line of chapter 1. Degree 2 can make one U shape. Degree 15 can wiggle almost anywhere.</p>
+      <p>The machine still looks for the curve that passes closest to the data, with the same measure of error as before: the average squared gap.</p>
+      <ul class="role">
+        <li><span class="k-data">Blue is the data</span>, <span class="k-model">the solid line is the model</span>, <span class="k-err">magenta is the error</span>.</li>
+        <li>New in this chapter: <span class="open" aria-hidden="true"></span> <b>open circles are hidden days</b>. The machine never sees them. They are only used to test it.</li>
+      </ul>
     </div>
     <div>
-      <h3>The new idea</h3>
-      <p>Overfitting, and why a model must be tested on data it has never seen.</p>
-      <h3>While you wait</h3>
-      <p>This chapter is being written. Chapter 1 is ready, and it introduces the ideas that every other chapter builds on.</p>
-      <p class="links"><a class="btn main" href="linear-regression.html">Start with chapter 1</a><a class="btn" href="./">All chapters</a></p>
+      <h3>Where it is used</h3>
+      <ul class="uses">
+        <li><b>Engineering</b>Describing how a sensor or a battery behaves when its response is not a straight line.</li>
+        <li><b>Science</b>Fitting a smooth trend to measurements over a limited range.</li>
+        <li><b>Business</b>Following how sales respond to a price when the effect fades or reverses.</li>
+        <li><b>Machine learning itself</b>The classic first example of choosing how complex a model should be.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band sun" id="problem"><div class="in">
+  <h2>How much electricity will the city need, all year round?</h2>
+  <div class="two">
+    <p>Chapter 1 only looked at cold days. In summer, demand rises again, because people switch on air conditioning. The forecast can say −3&nbsp;°C in January or 32&nbsp;°C in July.</p>
+    <p>We have records from days spread across the whole year. <b>Can a machine learn one curve that works in every season, and that still works on days it has never seen?</b></p>
+  </div>
+</div></section>
+
+<section class="band" id="data"><div class="in">
+  <h2>The data: a whole year, and an exam</h2>
+  <div class="two">
+    <div>
+      <p>Each row is one day. The temperature is the <b>input</b>; the demand, in megawatts (MW), is the <b>target</b>.</p>
+      <p>These data are <b>simulated</b>, with the rule of chapter 1 extended to the whole year: 170&nbsp;MW at 0&nbsp;°C, 6&nbsp;MW less for each degree up to 15&nbsp;°C, flat between 15 and 20&nbsp;°C, then 5&nbsp;MW more for each degree as air conditioning starts. Then we added random variation.</p>
+      <p>We also keep <b>50 other days hidden</b>. The machine learns from the visible days only. Then we measure its error on the hidden days, like an exam with questions it has never seen. It is the only honest way to know whether it will work tomorrow.</p>
+    </div>
+    <div><table><thead><tr><th>Day</th><th>Temperature (°C)</th><th>Demand (MW)</th></tr></thead><tbody id="rows"></tbody></table>
+    <p style="color:var(--soft);font-size:15px;margin-top:10px">The first six days of the simulated year.</p></div>
+  </div>
+</div></section>
+
+<section class="band tint" id="experiment"><div class="in">
+  <h2>The code: one step, then the exam</h2>
+  <p>In chapter 1, the machine took many small steps. Here it does not need to: for a polynomial, a formula gives the best curve directly. NumPy does it in one line, <code>np.polyfit</code>. Small steps would reach the same curve, only more slowly.</p>
+  <p>You choose the degree. Two errors appear: one on the days the machine learned from, and one on the hidden days.</p>
+
+  <fieldset class="guess"><legend>What happens to the error on the hidden days if we give the curve more and more freedom?</legend>
+    <div class="opts" id="opts"><button data-g="0">It keeps going down</button><button data-g="1">It goes down, then up</button><button data-g="2">It stays the same</button></div>
+    <p class="reply" id="reply" aria-live="polite">Choose an answer, then test it.</p>
+  </fieldset>
+
+  <div class="lab">
+    <div>
+      <div data-ctl="degree"></div><div data-ctl="days"></div><div data-ctl="noise"></div>
+      <div class="btns"><button id="reset">Reset</button></div>
+    </div>
+    <div class="charts">
+      <div class="nums" id="nums"></div>
+      <div><h3 id="fith">The curve and the data</h3><svg id="fit" role="img" aria-labelledby="fith"></svg></div>
+      <div><h3 id="errsh">Average squared error, for every degree</h3><svg id="errs" role="img" aria-labelledby="errsh"></svg>
+        <p style="color:var(--soft);font-size:14px;margin:6px 0 0">Solid: hidden days. Dashed: days it learned from. Click the chart to choose a degree.</p></div>
+      <p class="say" id="say" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <details class="codebox" id="codebox" open><summary>The Python code behind these charts</summary>
+    <p>The sliders write into the first lines of this code. Change anything you like, then press Run. A mistake cannot break the page: Reset brings everything back.</p>
+    <p class="state" id="state" role="status">Python has not started yet.</p>
+    <label for="code" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Python code</label>
+    <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" style="height:44em"></textarea>
+    <div class="btns" style="margin-top:14px"><button class="main" id="run" disabled>Run</button><button id="copy">Copy the code</button></div>
+    <pre id="out" aria-live="polite" hidden></pre>
+  </details>
+
+  <details class="math"><summary>The math</summary>
+    <p>With <i>x</i> the temperature rescaled to the range −1 to 1, a polynomial of degree <i>k</i> is:</p>
+    <p class="eq">ŷ = w<sub>0</sub> + w<sub>1</sub> x + w<sub>2</sub> x<sup>2</sup> + … + w<sub>k</sub> x<sup>k</sup></p>
+    <p>The error to reduce is still the mean of the squared gaps over the <i>n</i> days:</p>
+    <p class="eq">L(w) = (1/n) Σ (ŷ<sub>i</sub> − y<sub>i</sub>)<sup>2</sup></p>
+    <p>The curve bends, but ŷ is still a sum of weights times known numbers (1, <i>x</i>, <i>x</i>², …). So <i>L</i> is a bowl with a single lowest point. Setting its derivatives to zero gives a set of linear equations, which NumPy solves directly, with a numerically stable method (the singular value decomposition).</p>
+    <p>A curve of degree <i>k</i> has <i>k</i> + 1 weights. With <i>n</i> days, degree <i>n</i> − 1 is enough to pass exactly through every point: the error on those days becomes zero. That is why the code never asks for more.</p>
+    <p>Why rescale? For 35&nbsp;°C, <i>x</i><sup>15</sup> would be about 10<sup>23</sup>, while for 1&nbsp;°C it is 1. Between −1 and 1, every power stays small, and the calculation stays accurate.</p>
+  </details>
+</div></section>
+
+<section class="band" id="limits"><div class="in">
+  <h2>The limits: a flexible curve goes wild at the edges</h2>
+  <div class="two">
+    <div>
+      <p>Your curve only learned from days between −5 and 35&nbsp;°C. Look at what it says outside that range, then change the degree.</p>
+      <div data-ctl="degree"></div>
+      <p id="farSay" aria-live="polite"></p>
+    </div>
+    <div><h3 id="farh">Beyond the year</h3><svg id="far" role="img" aria-labelledby="farh"></svg></div>
+  </div>
+  <div class="two" style="margin-top:36px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));row-gap:12px">
+    <div><h3>Wild outside the data</h3><p>Between the data points, the curve is held in place. Beyond them, nothing holds it: high powers of <i>x</i> grow very fast, and the curve shoots up or down.</p></div>
+    <div><h3>No sharp corners</h3><p>The true rule bends sharply at 15 and 20&nbsp;°C. A polynomial can only bend smoothly, so it always rounds those corners off a little.</p></div>
+    <div><h3>The exam must stay secret</h3><p>If you try many settings and keep the one that does best on the same hidden days, you slowly learn the exam by heart. Real projects keep a third set of data, used only once, at the very end.</p></div>
+    <div><h3>It still knows nothing about heating</h3><p>The curve follows the data, nothing more. It does not know that people heat their homes in winter and cool them in summer.</p></div>
+  </div>
+</div></section>
+
+<section class="band sun" id="challenge"><div class="in">
+  <h2>The challenge: pick the degree, then add data</h2>
+  <div class="two">
+    <div>
+      <p><b>Step 1.</b> With 20 days, find a degree whose error on the hidden days is within 5% of the best possible degree.</p>
+      <p><b>Step 2.</b> Give the machine 150 days, and set the degree to 15. Is the very flexible curve still memorising?</p>
+      <div data-ctl="degree"></div><div data-ctl="days"></div>
+    </div>
+    <div>
+      <ul class="goal"><li id="g1"><span>Step 1: a good degree with 20 days</span><b></b></li><li id="g2"><span>Step 2: degree 15 is safe with 150 days</span><b></b></li></ul>
+      <p id="won" aria-live="polite"></p>
+      <details><summary>Give me a hint</summary><p>In the chart of errors above, look for the lowest part of the solid line. For step 2, move both sliders all the way to the right.</p></details>
+      <details><summary>Going further</summary><p>Set the noise to 0 and try step 1 again. With no random variation, there is nothing to memorise: only the sharp corners of the true rule remain hard to follow.</p></details>
     </div>
   </div>
 </div></section>
@@ -56,7 +168,214 @@
   <p><b>Learning how machine learns</b>, by Anna Paula Bacalhau. <a href="https://apbacalhau.com">apbacalhau.com</a> · <a href="https://github.com/AnnaBacalhau/learning-how-machine-learns">Source code</a></p>
   <p style="font-size:15px;margin:0">Text: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, reuse it with credit. Code: <a href="https://opensource.org/license/mit">MIT licence</a>. Python runs in your browser with Pyodide, loaded from jsDelivr; nothing you type is sent anywhere. <a href="https://apbacalhau.com/en/legal-notice.html">Legal notice</a>.</p>
 </div></footer>
+<div class="tip" id="tip" hidden></div>
 
 <script src="common.js"></script>
+<script>
+{
+/* Shared from common.js: U, Z (random draws), mean, plot, nice, tip, linkSettings, startPython. */
+
+/* ---------- the simulated year: chapter 1's rule, extended to summer ---------- */
+const rule=t=>80+6*Math.max(0,15-t)+5*Math.max(0,t-20);
+const makeYear=(n,noise)=>{const t=[],d=[];for(let i=0;i<n;i++){t.push(-5+40*U[i]);d.push(rule(t[i])+noise*Z[i])}return{t,d}};
+const hiddenDays=noise=>{const t=[],d=[];for(let i=150;i<200;i++){t.push(-5+40*U[i]);d.push(rule(t[i-150])+noise*Z[i])}return{t,d}};
+const rescale=t=>(t-15)/20;
+const MAXK=15, GRID=Array.from({length:241},(_,i)=>-15+60*i/240);
+
+/* ---------- settings, linked to the code ---------- */
+const DEF={degree:3,days:20,noise:8};const P={...DEF};
+const CTL={degree:['Degree','degree',1,MAXK,1,'How much the curve can bend'],days:['Number of days','n_days',5,150,1,'How many days it learns from'],noise:['Noise (MW)','noise',0,30,1,'How much days vary at random']};
+const template=p=>`import numpy as np
+
+# --- Settings (linked to the sliders) ---
+degree = ${p.degree}
+n_days = ${p.days}
+noise = ${p.noise}
+
+# --- Data: temperature in °C, demand in MW ---
+temperature, demand = make_year(n_days, noise)  # the days it learns from
+hidden_t, hidden_d = hidden_days(noise)         # 50 other days, kept hidden
+
+def rescale(t):
+    return (t - 15) / 20  # from -5..35 °C to -1..1
+
+# --- Learn the closest curve, in one step ---
+def learn(k):
+    k = min(k, n_days - 1)  # n points never need more than degree n - 1
+    return np.polyfit(rescale(temperature), demand, k)
+
+def error(curve, t, d):
+    return ((np.polyval(curve, rescale(t)) - d) ** 2).mean()
+
+curve = learn(degree)
+
+def predict(t):
+    return np.polyval(curve, rescale(t))
+
+print("Average squared error, days it learned from:", round(error(curve, temperature, demand), 1))
+print("Average squared error, hidden days:", round(error(curve, hidden_t, hidden_d), 1))
+
+# --- The same two errors, for every degree from 1 to 15 ---
+errors = [(error(learn(k), temperature, demand), error(learn(k), hidden_t, hidden_d))
+          for k in range(1, 16)]
+`;
+const code=$('code');code.value=template(P);
+const {setIn,readIn,isPlain,sync}=linkSettings({CTL,P,code,template,onInput:()=>compute()}); // common.js
+
+/* ---------- the page's own copy of the calculation (must match the Python code above) ----------
+   Least squares by Householder QR on the Vandermonde matrix, with columns scaled to length 1, as np.polyfit does. */
+function polyfit(x,y,k){const m=x.length,n=k+1,A=x.map(v=>{const r=[];for(let j=k;j>=0;j--)r.push(v**j);return r}),b=y.slice();
+ const sc=[];for(let j=0;j<n;j++){let s=0;for(let i=0;i<m;i++)s+=A[i][j]**2;s=Math.sqrt(s)||1;sc.push(s);for(let i=0;i<m;i++)A[i][j]/=s}
+ for(let j=0;j<n&&j<m;j++){let nr=0;for(let i=j;i<m;i++)nr+=A[i][j]**2;nr=Math.sqrt(nr);if(!nr)continue;const a=A[j][j]>0?-nr:nr,v=[A[j][j]-a];for(let i=j+1;i<m;i++)v.push(A[i][j]);
+  const vv=v.reduce((s,q)=>s+q*q,0);if(!vv)continue;
+  for(let c=j+1;c<n;c++){let dt=0;for(let i=j;i<m;i++)dt+=v[i-j]*A[i][c];const f=2*dt/vv;for(let i=j;i<m;i++)A[i][c]-=f*v[i-j]}
+  let dt=0;for(let i=j;i<m;i++)dt+=v[i-j]*b[i];const f=2*dt/vv;for(let i=j;i<m;i++)b[i]-=f*v[i-j];A[j][j]=a}
+ const w=new Array(n).fill(0);for(let i=Math.min(n,m)-1;i>=0;i--){let s=b[i];for(let c=i+1;c<n;c++)s-=A[i][c]*w[c];w[i]=A[i][i]?s/A[i][i]:0}
+ return w.map((v,j)=>v/sc[j])}
+const polyval=(c,x)=>c.reduce((s,v)=>s*x+v,0);
+const clean=v=>isFinite(v)?Math.max(-1e150,Math.min(1e150,v)):1e150;
+function model(p){const{t,d}=makeYear(p.days,p.noise),H=hiddenDays(p.noise),x=t.map(rescale);
+ const learnK=k=>polyfit(x,d,Math.min(k,p.days-1)),err=(c,tt,dd)=>mean(tt.map((v,i)=>(polyval(c,rescale(v))-dd[i])**2));
+ const c=learnK(p.degree),errors=[];for(let k=1;k<=MAXK;k++){const ck=learnK(k);errors.push([err(ck,t,d),err(ck,H.t,H.d)].map(clean))}
+ return{t,d,ht:H.t,hd:H.d,curve:GRID.map(v=>clean(polyval(c,rescale(v)))),seen:clean(err(c,t,d)),unseen:clean(err(c,H.t,H.d)),errors,by:'page'}}
+const legal=p=>Number.isInteger(p.degree)&&p.degree>=1&&p.degree<=30&&Number.isInteger(p.days)&&p.days>=2&&p.days<=150&&p.noise>=0;
+let R=model(P),isPlainRun=true;
+
+/* The model as a function of the temperature, read from the curve on the grid (−15 to 45 °C). */
+const fOf=r=>v=>{const q=(v+15)/60*240,i=Math.max(0,Math.min(239,Math.floor(q))),a=q-i;return r.curve[i]*(1-a)+r.curve[i+1]*a};
+/* The error of the true rule itself on the hidden days: no model can do better on average. */
+const floor=p=>{const H=hiddenDays(p.noise);return mean(H.t.map((v,i)=>(rule(v)-H.d[i])**2))};
+
+/* ---------- drawing ---------- */
+const used=()=>Math.min(P.degree,P.days-1);
+function drawFit(){plot($('fit'),{x:[-6,36],y:[40,240],xt:[0,10,20,30],yt:[50,100,150,200],t:R.t,d:R.d,f:fOf(R),sticks:1,
+ extra:R.ht.map((v,i)=>[v,R.hd[i]]),truth:rule,labels:[[35,228,'dotted: the true rule','end']]})}
+function drawErrs(){const s=$('errs'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const e=R.errors,N=e.length,l=60,r=14,t=12,b=40,lo0=.1,g=v=>Math.log10(Math.max(lo0,Math.min(v,1e9)));
+ const fl=floor(P),all=e.flat().concat(fl>0?[fl]:[]),lo=Math.floor(g(Math.min(...all))),hi=Math.max(lo+1,Math.ceil(g(Math.max(...all)))),X=lin(1,Math.max(2,N),l,W-r),Y=lin(lo,hi,H-b,t),st=Math.ceil((hi-lo)/4);let h='';
+ for(let p=lo;p<=hi;p+=st)h+=seg(l,Y(p),W-r,Y(p),'stroke="var(--line)"')+`<text x="${l-8}" y="${Y(p)+4}" text-anchor="end">${p<=5?(10**p).toLocaleString('en'):'10^'+p}</text>`;
+ if(fl>=lo0)h+=seg(l,Y(g(fl)),W-r,Y(g(fl)),'stroke="var(--soft)" stroke-width="2" stroke-dasharray="3 6"')+`<text x="${W-r-4}" y="${Y(g(fl))+16}" text-anchor="end" style="paint-order:stroke;stroke:var(--tint);stroke-width:4px">the true rule itself</text>`;
+ const k=used();h+=seg(X(k),t,X(k),H-b,'stroke="var(--ink)" stroke-width="1.5"');
+ h+=`<polyline fill="none" stroke="var(--err)" stroke-width="2" stroke-dasharray="5 4" points="${e.map((v,i)=>X(i+1).toFixed(1)+','+Y(g(v[0])).toFixed(1)).join(' ')}"/>`;
+ h+=`<polyline fill="none" stroke="var(--err)" stroke-width="3" stroke-linejoin="round" points="${e.map((v,i)=>X(i+1).toFixed(1)+','+Y(g(v[1])).toFixed(1)).join(' ')}"/>`;
+ if(k<=N)h+=`<circle cx="${X(k)}" cy="${Y(g(e[k-1][1]))}" r="6" fill="var(--err)" stroke="var(--bg)" stroke-width="2"/>`;
+ for(const v of [1,5,10,15].filter(v=>v<=N))h+=`<text x="${X(v)}" y="${H-b+20}" text-anchor="middle">${v}</text>`;
+ h+=`<text x="${(l+W)/2}" y="${H-4}" text-anchor="middle">Degree. Each gridline is ${(10**st).toLocaleString('en')} times the one below</text>`;
+ s.innerHTML=h;s._k=px=>Math.max(1,Math.min(N,Math.round(1+(px-l)/(W-r-l)*(Math.max(2,N)-1))))}
+function words(){const e=R.errors,hid=e.map(v=>v[1]),best=Math.min(...hid),bestK=hid.indexOf(best)+1,k=used(),u=R.unseen;let s='';
+ if(P.degree>P.days-1)s=`With only ${P.days} days, degree ${P.days-1} already passes through every point, so the code stops there. `;
+ if(u<=best*1.05)s+='A good balance. The curve follows the shape of the year without chasing every random wiggle.';
+ else if(k<bestK)s+=u>best*2?'Too stiff. The curve misses the shape of the data, so both errors are high.':'Close. A little more freedom would help on the hidden days.';
+ else s+=R.seen<u*.5?'It is memorising. Almost perfect on the days it learned from, much worse on the hidden days. This is overfitting.':'A bit too flexible: the error on the hidden days is starting to rise.';
+ $('say').textContent=s+(isPlainRun?'':' You are looking at your own version of the code.');
+ $('nums').innerHTML=[[P.degree>k?k+' (asked '+P.degree+')':String(k),'degree'],[nice(R.seen),'error on the days it learned from'],[nice(R.unseen),'error on the hidden days']].map(q=>`<div><b>${esc(q[0])}</b>${q[1]}</div>`).join('');
+ challenge(best)}
+let done1=false,done2=false;
+function challenge(best){if(P.days===20&&R.unseen<=best*1.05)done1=true;if(P.days===150&&used()===15&&R.unseen<=best*1.15)done2=true;
+ $('g1').className=done1?'ok':'';$('g2').className=done2?'ok':'';$('g1').lastChild.textContent=done1?'done':P.days===20?'+'+Math.round((R.unseen/best-1)*100)+'%':'set 20 days';
+ $('g2').lastChild.textContent=done2?'done':P.days===150&&used()===15?'not yet':'150 days, degree 15';
+ $('won').innerHTML=done1&&done2?'<b>You did it.</b> With more data, a flexible curve can learn without memorising. Choosing the degree is tuning a <i>hyperparameter</i>, like the learning rate of chapter 1.':'Both boxes need to be filled.'}
+function drawFar(){const f=fOf(R),a=f(-15),b=f(45),fm=v=>Math.abs(v)<1e5?Math.round(v).toString().replace('-','−')+' MW':'far off the chart';
+ $('farSay').textContent=`At −15 °C it predicts ${fm(a)}; at 45 °C, ${fm(b)}. The true rule would say ${rule(-15)} and ${rule(45)} MW.`+(Math.max(Math.abs(a-rule(-15)),Math.abs(b-rule(45)))>60?' Outside its data, the curve is guessing.':'');
+ plot($('far'),{x:[-15,45],y:[-60,340],xt:[-10,0,10,20,30,40],yt:[0,100,200,300],t:R.t,d:R.d,f,zone:[-5,35],truth:rule})}
+const draw=()=>{drawFit();drawErrs();words();drawFar()};
+
+/* ---------- pointer: inspect a day, or choose a degree ---------- */
+const setDegree=k=>{P.degree=k;code.value=setIn(code.value,'degree',k);sync();compute()};
+$('errs').onpointerdown=e=>setDegree($('errs')._k(e.clientX-$('errs').getBoundingClientRect().left));
+$('errs').onpointermove=e=>{const k=$('errs')._k(e.clientX-$('errs').getBoundingClientRect().left),v=R.errors[k-1];if(v)tip(e,`Degree ${k}<br>Hidden days: ${esc(nice(v[1]))}<br>Days it learned from: ${esc(nice(v[0]))}`)};
+$('errs').onpointerleave=()=>tip();
+$('fit').onpointermove=$('fit').onpointerdown=e=>{const m=$('fit')._m,bx=$('fit').getBoundingClientRect(),px=e.clientX-bx.left,py=e.clientY-bx.top,pts=R.t.map((v,i)=>[v,R.d[i],0]).concat(R.ht.map((v,i)=>[v,R.hd[i],1]));let k=-1,q=26**2;
+ pts.forEach((p,i)=>{const z=(m.X(p[0])-px)**2+(m.Y(p[1])-py)**2;if(z<q){q=z;k=i}});if(k<0)return tip();const p=pts[k],f=fOf(R)(p[0]),r=v=>Math.abs(v)<1e5?Math.round(v).toString().replace('-','−'):'huge';
+ tip(e,`${p[2]?'Hidden day':'Day it learned from'}<br>${p[0].toFixed(1)} °C<br>Observed ${p[1].toFixed(0)} MW<br>Model ${esc(r(f))} MW`)};
+$('fit').onpointerleave=()=>tip();
+
+/* ---------- Python (startPython in common.js) ---------- */
+const BOOT=`
+import json, io, contextlib, traceback, warnings
+import numpy as np
+_U = np.array(_u, dtype=float); _Z = np.array(_z, dtype=float)
+def _rule(t):
+    return 80 + 6 * np.maximum(0, 15 - t) + 5 * np.maximum(0, t - 20)
+def make_year(n_days, noise):
+    if int(n_days) != n_days or not 2 <= n_days <= 150:
+        raise ValueError("n_days must be a whole number between 2 and 150")
+    t = -5 + 40 * _U[:int(n_days)]
+    return t, _rule(t) + noise * _Z[:int(n_days)]
+def hidden_days(noise):
+    t = -5 + 40 * _U[150:200]
+    return t, _rule(t) + noise * _Z[150:200]
+_GRID = np.linspace(-15, 45, 241)
+def _clean(a):
+    return np.nan_to_num(np.asarray(a, float), nan=1e150, posinf=1e150, neginf=-1e150).clip(-1e150, 1e150).tolist()
+def _run(src):
+    out = io.StringIO()
+    env = {"make_year": make_year, "hidden_days": hidden_days, "__name__": "__main__"}
+    try:
+        with contextlib.redirect_stdout(out), np.errstate(all="ignore"), warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            exec(compile(src, "code", "exec"), env)
+            for k in ("temperature", "demand", "hidden_t", "hidden_d", "predict", "errors"):
+                if k not in env: raise NameError("The charts need a variable called '%s'" % k)
+            t = np.asarray(env["temperature"], float); d = np.asarray(env["demand"], float)
+            ht = np.asarray(env["hidden_t"], float); hd = np.asarray(env["hidden_d"], float)
+            if not (t.ndim == 1 and 2 <= t.size == d.size): raise ValueError("temperature and demand must be lists of the same length")
+            if not (ht.ndim == 1 and 1 <= ht.size == hd.size): raise ValueError("hidden_t and hidden_d must be lists of the same length")
+            p = env["predict"]
+            if not callable(p): raise TypeError("predict must be a function of the temperature")
+            curve = np.asarray(p(_GRID), float).reshape(-1)
+            if curve.size != _GRID.size: raise ValueError("predict(t) must return one value per temperature")
+            seen = np.mean((np.asarray(p(t), float) - d) ** 2); unseen = np.mean((np.asarray(p(ht), float) - hd) ** 2)
+            e = np.asarray(env["errors"], float)
+            if e.ndim != 2 or e.shape[1] != 2 or not 1 <= len(e) <= 30: raise ValueError("errors must be a list of (seen, hidden) pairs, one per degree")
+        return json.dumps({"t": t.tolist(), "d": d.tolist(), "ht": ht.tolist(), "hd": hd.tolist(), "curve": _clean(curve),
+                           "seen": _clean(seen), "unseen": _clean(unseen), "errors": _clean(e), "out": out.getvalue()[:4000]})
+    except SyntaxError as e:
+        return json.dumps({"error": "Line %s: %s" % (e.lineno, e.msg), "out": out.getvalue()[:4000]})
+    except BaseException as e:
+        ln = [f.lineno for f in traceback.extract_tb(e.__traceback__) if f.filename == "code"]
+        return json.dumps({"error": ("Line %s: " % ln[-1] if ln else "") + type(e).__name__ + ": " + str(e), "out": out.getvalue()[:4000]})
+`;
+let py=null,deb=0;
+const state=s=>$('state').textContent=s;
+function startPy(){py=startPython({boot:BOOT,globals:{_u:U,_z:Z},state,
+ dead:()=>{$('run').disabled=true;state('Python could not load here, so edits to the code will not run. The sliders still work: the page does the same calculation itself. Try reloading, or another network.')},
+ ready:again=>{$('run').disabled=false;if(again)return state('Python is ready again.');state('Python is ready. The charts come from the code below.');runPy()},
+ stopped:()=>{const o=$('out');o.hidden=false;o.className='bad';o.textContent='Stopped after 10 seconds. Is there a loop that never ends? Python is restarting; change the code before you run it again.';$('run').textContent='Run'},
+ result:r=>{$('run').disabled=false;$('run').textContent='Run';const o=$('out');
+  o.hidden=false;o.className=r.error?'bad':'';o.textContent=(r.out||'')+(r.error?r.error+'\nThe charts still show the last run that worked.':'')||'Done. Nothing was printed.';
+  if(r.error)return;R={...r,by:'python'};isPlainRun=isPlain();draw()}})}
+function runPy(){if(!py||!py.ready)return;py.run(code.value);$('run').disabled=true;$('run').textContent='Running'}
+/* A slider move draws at once with the page's own copy of the calculation, then Python confirms it. */
+function compute(){if(isPlain()&&legal(P)){R=model(P);isPlainRun=true;draw()}clearTimeout(deb);deb=setTimeout(()=>{if(py&&py.ready)runPy()},250)}
+$('run').onclick=()=>{Object.assign(P,readIn(code.value));sync();runPy()};
+code.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(!$('run').disabled)$('run').click()}};
+$('reset').onclick=()=>{Object.assign(P,DEF);code.value=template(P);$('out').hidden=true;sync();compute()};
+$('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText(`# make_year() and hidden_days() are supplied by the guide. To run this elsewhere, keep the next lines.
+import numpy as np
+rng = np.random.default_rng(0)
+def rule(t):
+    return 80 + 6 * np.maximum(0, 15 - t) + 5 * np.maximum(0, t - 20)
+def make_year(n_days, noise):
+    t = rng.uniform(-5, 35, n_days)
+    return t, rule(t) + rng.normal(0, 1, n_days) * noise
+def hidden_days(noise):
+    t = rng.uniform(-5, 35, 50)
+    return t, rule(t) + rng.normal(0, 1, 50) * noise
+
+`+code.value);b.textContent='Copied'}catch(x){code.select();b.textContent='Press Ctrl or Cmd + C'}setTimeout(()=>b.textContent='Copy the code',2000)};
+
+/* ---------- prediction ---------- */
+const REPLY=['True for the days it learned from. For the hidden days, look closely.','Exactly.','It changes a lot, in fact.'];
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('opts').children].forEach(c=>c.setAttribute('aria-pressed',c===b));
+ $('reply').innerHTML=esc(REPLY[+b.dataset.g])+' Now see it, with 20 days: try degree <button data-k="1">1</button> <button data-k="6">6</button> <button data-k="14">14</button>'};
+$('reply').onclick=e=>{const v=e.target.dataset?.k;if(!v)return;if(P.days!==20){P.days=20;code.value=setIn(code.value,'days',20)}setDegree(+v);$('fith').scrollIntoView({block:'center',behavior:calm?'auto':'smooth'})};
+
+/* ---------- start ---------- */
+{const d=makeYear(6,8);$('rows').innerHTML=d.t.map((v,i)=>`<tr><td>${i+1}</td><td>${v.toFixed(1).replace('-','−')}</td><td>${d.d[i].toFixed(0)}</td></tr>`).join('')}
+if(innerWidth<700)$('codebox').open=false;
+const ro=new ResizeObserver(()=>draw());['fit','errs','far'].forEach(i=>ro.observe($(i)));
+sync();draw();setTimeout(startPy,600);
+}
+</script>
 </body>
 </html>

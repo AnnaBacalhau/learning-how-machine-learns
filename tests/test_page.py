@@ -27,21 +27,22 @@ CHAPTERS = [
     ("t-sne", "t-SNE"),
     ("neural-network", "A small neural network"),
 ]
-READY = {"linear-regression"}
+READY = {"linear-regression", "polynomial-regression"}
 PAGES = [""] + [slug + ".html" for slug, _ in CHAPTERS]
 
 
 class Handler(SimpleHTTPRequestHandler):
-    """Serves the folder, and can swap the Pyodide address in the HTML pages."""
+    """Serves the folder, and can swap the Pyodide address in the HTML and JavaScript files."""
 
     def do_GET(self):
         name = self.path.split("?")[0].lstrip("/") or "index.html"
-        if not name.endswith(".html") or not (ROOT / name).exists():
+        if not name.endswith((".html", ".js")) or not (ROOT / name).exists():
             return super().do_GET()
         page = (ROOT / name).read_text(encoding="utf-8")
         body = page.replace(CDN, os.environ.get("PYODIDE_URL", CDN)).encode()
         self.send_response(200)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
+        kind = "text/html" if name.endswith(".html") else "text/javascript"
+        self.send_header("Content-Type", kind + "; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -158,6 +159,62 @@ def test_linear_regression(browser, base):
     page.close()
 
 
+def test_polynomial_regression(browser, base):
+    page = browser.new_page(viewport={"width": 1280, "height": 850})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    url = base + "polynomial-regression.html"
+    page.goto(url)
+    text = lambda i: page.inner_text("#" + i)
+    page.wait_for_function(
+        "/come from|could not/.test(document.getElementById('state').textContent)", timeout=120000)
+    check("chapter 2: Python starts", "come from" in text("state"))
+    page.wait_for_function("!document.getElementById('out').hidden")
+    # Degree 3, 20 days, noise 8: values computed beforehand with NumPy on the same random draws.
+    check("chapter 2: first Python result (hidden days: 114.0)", "hidden days: 114.0" in text("out"))
+
+    def settings(degree, days):
+        page.evaluate("""([k, n]) => {
+          for (const [key, v] of [['degree', k], ['days', n]]) {
+            const s = document.querySelector(`[data-ctl=${key}] input`);
+            s.value = v; s.dispatchEvent(new Event('input')) } }""", [degree, days])
+        before = text("nums")
+        page.wait_for_timeout(1200)
+        check(f"chapter 2: the page and Python agree (degree {degree}, {days} days)", before == text("nums"))
+
+    settings(1, 20)
+    check("chapter 2: degree 1 is too stiff", "Too stiff" in text("say"))
+    settings(14, 20)
+    check("chapter 2: degree 14 with 20 days overfits", "memorising" in text("say"))
+    settings(7, 20)
+    check("chapter 2: challenge step 1", page.get_attribute("#g1", "class") == "ok")
+    settings(15, 150)
+    check("chapter 2: challenge step 2", page.get_attribute("#g2", "class") == "ok")
+    check("chapter 2: challenge solved", "You did it" in text("won"))
+    settings(15, 10)
+    check("chapter 2: degree capped at n_days - 1", "(asked 15)" in text("nums"))
+
+    page.fill("#code", page.input_value("#code").replace("np.polyfit", "np.polyfitt", 1))
+    page.click("#run")
+    page.wait_for_function("document.getElementById('out').className === 'bad'")
+    check("chapter 2: a Python error is explained", "polyfitt" in text("out"))
+
+    page.fill("#code", "while True:\n    pass\n")
+    page.click("#run")
+    page.wait_for_function("/Stopped after 10 seconds/.test(document.getElementById('out').textContent)", timeout=20000)
+    check("chapter 2: an endless loop is stopped after 10 seconds", True)
+    page.wait_for_function("/ready again/.test(document.getElementById('state').textContent)", timeout=120000)
+    check("chapter 2: Python restarts after the stop", True)
+    page.click("#reset")
+    page.wait_for_timeout(1500)
+    check("chapter 2: Reset brings the first result back", "114" in text("nums"))
+
+    current = page.locator("#menulist a[aria-current=page]")
+    check("chapter 2: the menu marks this chapter", current.count() == 1 and current.get_attribute("href") == "polynomial-regression.html")
+    common_checks(page, url, errors, "chapter 2")
+    page.close()
+
+
 def test_chapter_list_matches():
     """The list of chapters in common.js and in this file must stay the same."""
     js = (ROOT / "common.js").read_text(encoding="utf-8")
@@ -174,6 +231,7 @@ def main():
         browser = p.chromium.launch()
         test_cover(browser, base)
         test_linear_regression(browser, base)
+        test_polynomial_regression(browser, base)
         for i, (slug, title) in enumerate(CHAPTERS):
             if slug not in READY:
                 test_soon(browser, base, i, slug, title)

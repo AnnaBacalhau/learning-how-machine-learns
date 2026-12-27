@@ -155,7 +155,7 @@
 <section class="band" id="next"><div class="in">
   <h2>Where to go next</h2>
   <div class="chapnav">
-    <a href="polynomial-regression.html"><small>Next chapter · coming soon</small><b>2. Polynomial regression</b><p>The same city over a whole year. When does a flexible curve stop learning and start memorising?</p></a>
+    <a href="polynomial-regression.html"><small>Next chapter</small><b>2. Polynomial regression</b><p>The same city over a whole year. When does a flexible curve stop learning and start memorising?</p></a>
     <a href="./"><small>The whole guide</small><b>All eight chapters</b><p>Each one is simple, still useful today, and adds a single new idea.</p></a>
   </div>
 </div></section>
@@ -173,7 +173,7 @@
 /* The simulated days (U, Z, makeDays) and the drawing helpers (plot) come from common.js. */
 
 /* ---------- settings, linked to the code ---------- */
-const DEF={lr:.05,n:30,noise:8,days:60};let P={...DEF};
+const DEF={lr:.05,n:30,noise:8,days:60};const P={...DEF};
 const CTL={lr:['Learning rate','learning_rate',.01,1.1,.01,'How big each correction is'],n:['Number of steps','n_steps',1,100,1,'How many corrections it makes'],noise:['Noise (MW)','noise',0,30,1,'How much days vary at random'],days:['Number of days','n_days',5,200,1,'How many examples it learns from']};
 const fmt=(k,v)=>k==='lr'?String(+(+v).toFixed(4)):String(v);
 const template=p=>`import numpy as np
@@ -205,17 +205,9 @@ for step in range(n_steps):
 final_error = slope * x + intercept - demand
 print("Final average squared error:", round((final_error**2).mean(), 1))
 `;
-const setIn=(src,k,v)=>src.replace(new RegExp('^('+CTL[k][1]+'\\s*=\\s*)[^#\\n]*?(\\s*(?:#.*)?)$','m'),(m,a,b)=>a+fmt(k,v)+b);
-const readIn=src=>{const p={};for(const k in CTL){const m=src.match(new RegExp('^'+CTL[k][1]+'\\s*=\\s*([-+\\d.eE]+)\\s*(?:#.*)?$','m'));if(m&&isFinite(+m[1]))p[k]=+m[1]}return p};
+const S=linkSettings({CTL,P,code:$('code'),template,fmt,onInput:()=>{stop();compute()}}); // common.js
+const {setIn,readIn,isPlain,sync}=S;
 const code=$('code');code.value=template(P);
-const isPlain=()=>{const p=readIn(code.value);return Object.keys(p).length===4&&code.value.trim()===template(p).trim()};
-
-let uid=0;const outs=[];
-document.querySelectorAll('[data-ctl]').forEach(el=>{const k=el.dataset.ctl,c=CTL[k],id='s-'+k+'-'+(uid++);el.className='ctl';
- el.innerHTML=`<label for="${id}">${c[0]} <output for="${id}"></output></label><input type="range" id="${id}" min="${c[2]}" max="${c[3]}" step="${c[4]}"><small>${c[5]}</small>`;
- const inp=el.querySelector('input');outs.push([k,inp,el.querySelector('output')]);
- inp.oninput=()=>{P[k]=+inp.value;code.value=setIn(code.value,k,P[k]);stop();sync();compute()}});
-const sync=()=>outs.forEach(([k,i,o])=>{i.value=P[k];o.textContent=fmt(k,P[k])});
 
 /* ---------- model runs. R holds the run on screen: lines are in °C units ---------- */
 const mse=(l,t,d)=>{let s=0;for(let i=0;i<t.length;i++){const e=l[0]*t[i]+l[1]-d[i];s+=e*e}return s/t.length};
@@ -226,7 +218,6 @@ let R=learn(P),view=P.n;
 const legal=p=>p.n>=0&&p.n<=5000&&Number.isInteger(p.n)&&p.days>=2&&p.days<=200&&Number.isInteger(p.days);
 
 /* ---------- drawing ---------- */
-const nice=v=>v>=1e6?v.toExponential(1).replace('e+',' × 10^'):v>=1000?Math.round(v).toLocaleString('en'):v>=10?v.toFixed(0):v.toFixed(1);
 
 function drawFit(){plot($('fit'),{x:[-3,15],y:[0,220],xt:[0,5,10,15],yt:[0,50,100,150,200],t:R.t,d:R.d,line:R.lines[view],sticks:1,truth:1,labels:[[14.8,200,'dotted: the true rule','end']]})}
 function drawLoss(){const s=$('loss'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const l=60,r=14,t=12,b=40,fl=.1,g=v=>Math.log10(Math.max(fl,Math.min(v,1e12))),lo=Math.floor(g(Math.min(R.best,...R.loss))),hi=Math.max(lo+1,Math.ceil(g(Math.max(...R.loss)))),N=Math.max(1,R.loss.length-1),X=lin(0,N,l,W-r),Y=lin(lo,hi,H-b,t);let h='';const st=Math.ceil((hi-lo)/4);
@@ -260,19 +251,13 @@ $('askT').oninput=drawFar;$('summer').onclick=()=>{summer=!summer;$('summer').se
 /* ---------- play and inspect ---------- */
 let timer=0;const stop=()=>{clearInterval(timer);timer=0;$('play').textContent='Play the steps'};
 $('play').onclick=()=>{if(timer)return stop();const n=R.lines.length-1;view=0;show();$('play').textContent='Pause';timer=setInterval(()=>{view=Math.min(n,view+Math.max(1,Math.round(n/80)));show();if(view>=n)stop()},Math.max(60,Math.min(260,4500/n)))};
-const tip=(e,h)=>{const t=$('tip');if(!h){t.hidden=true;return}t.innerHTML=h;t.hidden=false;t.style.left=Math.max(8,Math.min(innerWidth-t.offsetWidth-8,e.clientX+14))+'px';t.style.top=Math.max(8,e.clientY-t.offsetHeight-12)+'px'};
 $('loss').onpointermove=$('loss').onpointerdown=e=>{stop();view=$('loss')._x(e.clientX-$('loss').getBoundingClientRect().left);show();tip(e,`Step ${view}<br>Error ${esc(nice(R.loss[view]))}`)};
 $('loss').onpointerleave=()=>{view=R.lines.length-1;show();tip()};
 $('fit').onpointermove=$('fit').onpointerdown=e=>{const m=$('fit')._m,b=$('fit').getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top;let k=-1,q=26**2;R.t.forEach((v,i)=>{const z=(m.X(v)-px)**2+(m.Y(R.d[i])-py)**2;if(z<q){q=z;k=i}});if(k<0)return tip();const L=R.lines[view],f=L[0]*R.t[k]+L[1];tip(e,`${R.t[k].toFixed(1)} °C<br>Observed ${R.d[k].toFixed(0)} MW<br>Model ${esc(nice2(f))} MW<br>Gap ${esc(nice2(f-R.d[k]))} MW`)};
 const nice2=v=>Math.abs(v)<1e5?Math.round(v).toString().replace('-','−'):'huge';
 $('fit').onpointerleave=()=>tip();
 
-/* ---------- Python, in a worker so that a runaway loop cannot freeze the page ---------- */
-const PY='https://cdn.jsdelivr.net/pyodide/v0.27.7/full/';
-const WORK=`let py;const say=m=>postMessage({state:m});
-onmessage=async e=>{const m=e.data;if(m.init){try{say('Python is loading in the background (about 15 MB, the first time only).');importScripts(m.url+'pyodide.js');py=await loadPyodide({indexURL:m.url});say('Python is ready. Now loading NumPy, its number library.');await py.loadPackage('numpy');
-py.globals.set('_u',py.toPy(m.U));py.globals.set('_z',py.toPy(m.Z));py.runPython(m.boot);postMessage({ready:1})}catch(x){postMessage({dead:String(x)})}return}
-try{py.globals.set('_src',m.src);postMessage({id:m.id,res:py.runPython('_run(_src)')})}catch(x){postMessage({id:m.id,err:String(x)})}};`;
+/* ---------- Python (startPython in common.js) ---------- */
 const BOOT=`
 import json, io, contextlib, traceback
 import numpy as np
@@ -305,26 +290,22 @@ def _run(src):
         ln = [f.lineno for f in traceback.extract_tb(e.__traceback__) if f.filename == "code"]
         return json.dumps({"error": ("Line %s: " % ln[-1] if ln else "") + type(e).__name__ + ": " + str(e), "out": out.getvalue()[:4000]})
 `;
-let W=null,ready=false,dead=false,job=0,watch=0,deb=0;
+let py=null,deb=0;
 const state=s=>$('state').textContent=s;
 const READY='Python is ready. The charts come from the code below.';
-function startPy(){ready=false;try{W=new Worker(URL.createObjectURL(new Blob([WORK],{type:'text/javascript'})));W.onmessage=e=>onPy(e.data);W.onerror=e=>onPy({dead:e.message||'worker'});W.postMessage({init:1,url:PY,boot:BOOT,U,Z})}catch(x){onPy({dead:String(x)})}}
-function onPy(m){if(m.state)return state(m.state);
- if(m.dead){dead=true;$('run').disabled=true;console.warn('Python:',m.dead);return state('Python could not load here, so edits to the code will not run. The sliders still work: the page does the same calculation itself. Try reloading, or another network.')}
- if(m.ready){ready=true;$('run').disabled=false;state(READY);return runPy(false)}
- if(m.id!==job)return;clearTimeout(watch);$('run').disabled=false;$('run').textContent='Run';const o=$('out');
- let r;try{r=m.err?{error:m.err}:JSON.parse(m.res)}catch(x){r={error:'The result could not be read.'}}
- o.hidden=false;o.className=r.error?'bad':'';o.textContent=(r.out||'')+(r.error?r.error+'\nThe charts still show the last run that worked.':'')||'Done. Nothing was printed.';
- if(r.error)return;const was=view,full=view===R.lines.length-1;R=finish(r.t,r.d,r.lines,'python');isPlainRun=isPlain();view=full||was>=R.lines.length||!timer?R.lines.length-1:was;draw()}
-function runPy(){if(!ready)return;job++;W.postMessage({id:job,src:code.value});$('run').disabled=true;$('run').textContent='Running';clearTimeout(watch);
- watch=setTimeout(()=>{W.terminate();job++;const o=$('out');o.hidden=false;o.className='bad';o.textContent='Stopped after 10 seconds. Is there a loop that never ends? Python is restarting; change the code before you run it again.';$('run').textContent='Run';halted=true;startPy()},10000)}
-let halted=false;
-const _on=onPy;onPy=function(m){if(m.ready&&halted){halted=false;ready=true;$('run').disabled=false;return state('Python is ready again.')}return _on(m)};
+function startPy(){py=startPython({boot:BOOT,globals:{_u:U,_z:Z},state,
+ dead:()=>{$('run').disabled=true;state('Python could not load here, so edits to the code will not run. The sliders still work: the page does the same calculation itself. Try reloading, or another network.')},
+ ready:again=>{$('run').disabled=false;if(again)return state('Python is ready again.');state(READY);runPy()},
+ stopped:()=>{const o=$('out');o.hidden=false;o.className='bad';o.textContent='Stopped after 10 seconds. Is there a loop that never ends? Python is restarting; change the code before you run it again.';$('run').textContent='Run'},
+ result:r=>{$('run').disabled=false;$('run').textContent='Run';const o=$('out');
+  o.hidden=false;o.className=r.error?'bad':'';o.textContent=(r.out||'')+(r.error?r.error+'\nThe charts still show the last run that worked.':'')||'Done. Nothing was printed.';
+  if(r.error)return;const was=view,full=view===R.lines.length-1;R=finish(r.t,r.d,r.lines,'python');isPlainRun=isPlain();view=full||was>=R.lines.length||!timer?R.lines.length-1:was;draw()}})}
+function runPy(){if(!py||!py.ready)return;py.run(code.value);$('run').disabled=true;$('run').textContent='Running'}
 /* A slider move draws at once with the page's own copy of the calculation, then Python confirms it. */
-function compute(){if(isPlain()&&legal(P)){R=learn(P);isPlainRun=true;view=R.lines.length-1;draw()}clearTimeout(deb);deb=setTimeout(()=>{if(ready)runPy()},250)}
+function compute(){if(isPlain()&&legal(P)){R=learn(P);isPlainRun=true;view=R.lines.length-1;draw()}clearTimeout(deb);deb=setTimeout(()=>{if(py&&py.ready)runPy()},250)}
 $('run').onclick=()=>{stop();const p=readIn(code.value);Object.assign(P,p);sync();runPy()};
 code.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(!$('run').disabled)$('run').click()}};
-$('reset').onclick=()=>{stop();P={...DEF};code.value=template(P);$('out').hidden=true;sync();compute()};
+$('reset').onclick=()=>{stop();Object.assign(P,DEF);code.value=template(P);$('out').hidden=true;sync();compute()};
 $('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText('# make_days() is supplied by the guide. To run this elsewhere, keep the next lines.\nimport numpy as np\ndef make_days(n_days, noise, rng=np.random.default_rng(0)):\n    t = rng.uniform(-2, 14, n_days)\n    return t, 170 - 6 * t + rng.normal(0, 1, n_days) * noise\n\n'+code.value);b.textContent='Copied'}catch(x){code.select();b.textContent='Press Ctrl or Cmd + C'}setTimeout(()=>b.textContent='Copy the code',2000)};
 
 /* ---------- prediction ---------- */
