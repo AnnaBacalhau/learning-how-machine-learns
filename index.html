@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning how machine learns</title>
+<meta name="description" content="An interactive beginner's guide to machine learning. Move the sliders or edit real Python, and watch a model learn. Chapter 1: linear regression.">
+<meta property="og:title" content="Learning how machine learns">
+<meta property="og:description" content="An interactive beginner's guide to machine learning. Move the sliders or edit real Python, and watch a model learn. Chapter 1: linear regression.">
+<meta property="og:url" content="https://apbacalhau.com/learning-how-machine-learns/">
+<link rel="canonical" href="https://apbacalhau.com/learning-how-machine-learns/">
+<style>
+/* Fonts are hosted next to this page (fonts/, SIL Open Font License): nothing is requested from Google. */
+@font-face{font-family:'Atkinson Hyperlegible';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/atkinson-hyperlegible-400-italic-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Atkinson Hyperlegible';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/atkinson-hyperlegible-400-italic-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-hyperlegible-400-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-hyperlegible-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-hyperlegible-700-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-hyperlegible-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/jetbrains-mono-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/jetbrains-mono-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/jetbrains-mono-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/jetbrains-mono-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Schibsted Grotesk';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/schibsted-grotesk-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Schibsted Grotesk';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/schibsted-grotesk-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Schibsted Grotesk';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/schibsted-grotesk-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Schibsted Grotesk';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/schibsted-grotesk-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+</style>
+<style>
+/* Colour has one fixed role in every chapter: blue = data, ink = model, magenta = error. Yellow is the guide itself. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17160f);--ink:light-dark(#17160f,#f4f1e4);--soft:light-dark(#5a5746,#b9b49e);--line:light-dark(#dcd8c6,#3b3828);--sun:light-dark(#ffd83d,#403500);--tint:light-dark(#fff6cf,#24210f);--data:light-dark(#1f5fd6,#5b93f5);--err:light-dark(#d6156c,#f0508f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Schibsted Grotesk",Arial,sans-serif;font-weight:800;line-height:1.08;margin:0 0 .5em;text-wrap:balance;letter-spacing:-.015em}
+h1{font-size:clamp(36px,5.4vw,52px)}h2{font-size:clamp(27px,3.6vw,38px)}h3{font-size:20px;line-height:1.25}
+p{margin:0 0 1em;max-width:66ch}a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(36px,5vw,68px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.sun{background:var(--sun)}.tint{background:var(--tint)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(24px,4vw,56px)}
+.k-data,.k-model,.k-err{font-weight:700;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+.k-data{text-decoration-color:var(--data)}.k-model{text-decoration-color:var(--ink)}.k-err{text-decoration-color:var(--err)}
+button,select{font:700 16px/1.2 "Atkinson Hyperlegible",Verdana,sans-serif;min-height:44px;padding:0 18px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+button.main{background:var(--ink);color:var(--bg)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--data);outline-offset:3px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;font-weight:700}
+summary::before{content:"+";font:600 20px/1 "JetBrains Mono",monospace;width:1ch}details[open]>summary::before{content:"\2212"}
+svg{display:block;width:100%;overflow:hidden}svg text{fill:var(--soft);font:13px "Atkinson Hyperlegible",Verdana,sans-serif}
+code,textarea,pre{font-family:"JetBrains Mono",Menlo,monospace}code{font-size:.9em}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+.bar .in{display:flex;align-items:center;gap:18px;min-height:58px}
+.menu{position:relative;flex:none}.menu summary{padding-right:6px}
+.menu ol{position:absolute;left:0;top:52px;margin:0;padding:8px;list-style:none;width:min(340px,88vw);max-height:75vh;overflow:auto;background:var(--bg);border:2px solid var(--ink);border-radius:10px}
+.menu li a{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:6px;text-decoration:none}
+.menu li a:hover{background:var(--tint)}.menu small{color:var(--soft);font-size:14px}
+.menu li:first-child a{background:var(--sun);font-weight:700}
+.scroll{overflow-x:auto;display:flex;gap:20px}.scroll a{flex:none;white-space:nowrap;padding:10px 0;font-size:15px;color:var(--soft);text-decoration:none}.scroll a:hover{color:var(--ink);text-decoration:underline}
+</style>
+<nav class="bar" aria-label="Guide"><div class="in">
+  <details class="menu" id="menu"><summary>Chapters</summary><ol id="menulist"></ol></details>
+  <div class="scroll"><a href="#linear-regression">The method</a><a href="#problem">The problem</a><a href="#data">The data</a><a href="#experiment">The code</a><a href="#limits">The limits</a><a href="#challenge">The challenge</a></div>
+</div></nav>
+
+<style>
+.hero{padding-top:clamp(28px,4vw,52px);padding-bottom:0}.hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px 48px;align-items:center}
+.hero p{font-size:19px;max-width:44ch}.hero svg{height:clamp(270px,38vw,430px)}
+.hero svg text{fill:var(--ink);font-size:15px}
+@media(max-width:820px){.hero .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band sun hero"><div class="in">
+  <div>
+    <h1>Learning how machine learns</h1>
+    <p>A machine makes a guess, measures how wrong it is, and corrects itself a little. Then it starts again.</p>
+    <p>This guide lets you change that process and watch what happens. You can use the sliders, or edit the Python code directly.</p>
+    <p><button class="main" id="replay">Watch it learn again</button></p>
+  </div>
+  <svg id="heroviz" role="img" aria-label="A straight line moves step by step towards a cloud of points while the gaps between them shrink"></svg>
+</div></header>
+
+<style>
+.uses{list-style:none;margin:0;padding:0}.uses li{padding:12px 0;border-top:1px solid var(--line)}.uses b{display:block}
+.role{display:grid;gap:10px;margin:20px 0 0;padding:0;list-style:none}
+</style>
+<main>
+<section class="band" id="linear-regression"><div class="in">
+  <h2>Chapter 1: Linear regression</h2>
+  <div class="two">
+    <div>
+      <p>Linear regression predicts a number by drawing <b>the straight line that passes closest to the data</b>. Two values define that line: its slope and its height.</p>
+      <p>Learning means finding good values for those two numbers. It is one of the oldest methods in this guide, and still a sensible first one to try: it is fast, and anyone can read the result.</p>
+      <ul class="role">
+        <li>In every chapter, <span class="k-data">blue is the data</span>: what was observed.</li>
+        <li>The <span class="k-model">solid line is the model</span>: what the machine believes.</li>
+        <li><span class="k-err">Magenta is the error</span>: the gap between the two.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Where it is used</h3>
+      <ul class="uses">
+        <li><b>Energy</b>Estimating how demand follows the weather.</li>
+        <li><b>Laboratories</b>Calibrating a sensor against known values.</li>
+        <li><b>Business</b>Estimating how sales respond to a price.</li>
+        <li><b>Machine learning itself</b>Setting a baseline that a more complex model has to beat.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band sun" id="problem"><div class="in">
+  <h2>How much electricity will the city need tomorrow?</h2>
+  <div class="two">
+    <p>In our imaginary city, most homes have electric heating. The colder the day, the more electricity people use. Produce too little and the lights go out; plan for far too much and money is wasted.</p>
+    <p>The forecast says 3&nbsp;°C for tomorrow. We have records of past cold days, with their temperature and their demand. <b>Can a machine learn the link between the two, then predict tomorrow?</b></p>
+  </div>
+</div></section>
+
+<style>
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{font-size:15px;line-height:1.3;vertical-align:bottom}
+</style>
+<section class="band" id="data"><div class="in">
+  <h2>The data: cold days only</h2>
+  <div class="two">
+    <div>
+      <p>Each row is one day. The temperature is the <b>input</b>, what we know in advance. The demand is the <b>target</b>, what we want to predict. It is measured in megawatts (MW).</p>
+      <p>These data are <b>simulated</b>. We wrote the rule ourselves: demand starts at 170&nbsp;MW at 0&nbsp;°C and falls by 6&nbsp;MW for each extra degree. Then we added random variation, because real days are never that tidy.</p>
+      <p>The advantage: we know the true answer, so we can check whether the machine finds it. The machine only sees the points, never the rule.</p>
+    </div>
+    <div><table><thead><tr><th>Day</th><th>Temperature (°C)</th><th>Demand (MW)</th></tr></thead><tbody id="rows"></tbody></table>
+    <p style="color:var(--soft);font-size:15px;margin-top:10px">The first six days of the simulated records.</p></div>
+  </div>
+</div></section>
+
+<style>
+.guess{border:0;margin:0 0 28px;padding:0}.guess legend{font-weight:700;font-size:19px;padding:0;margin-bottom:12px}
+.opts{display:flex;flex-wrap:wrap;gap:10px}.opts button[aria-pressed=true]{background:var(--sun)}
+.reply{margin:14px 0 0;min-height:1.6em}
+.lab{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px 40px;align-items:start}
+.ctl{display:grid;gap:4px;margin-bottom:16px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:700}.ctl output{font-variant-numeric:tabular-nums}
+.ctl small{color:var(--soft);font-size:14px;line-height:1.4}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ink);cursor:pointer}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.charts{display:grid;gap:24px}.charts h3{margin:0 0 6px;font-size:17px}
+#fit{height:clamp(270px,34vw,370px)}#loss{height:190px;cursor:crosshair;touch-action:pan-y}
+.nums{display:flex;flex-wrap:wrap;gap:12px 34px;margin:0 0 4px}.nums div{font-size:15px;color:var(--soft)}.nums b{display:block;font:800 25px/1.15 "Schibsted Grotesk",Arial,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.say{margin:0;max-width:none;padding:12px 16px;background:var(--bg);border-radius:8px}
+.codebox{margin-top:32px;border-top:2px solid var(--ink)}
+textarea{display:block;width:100%;height:50em;padding:16px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5;white-space:pre;overflow:auto;resize:vertical;tab-size:4}
+@media(min-width:700px){textarea{font-size:15px}}
+#out{white-space:pre-wrap;margin:14px 0 0;padding:14px 16px;background:var(--bg);border-radius:8px;font-size:15px;overflow-wrap:anywhere}#out.bad{border:2px solid var(--err)}
+.state{font-size:15px;color:var(--soft);margin:0 0 14px;max-width:none}
+.tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);padding:7px 11px;border-radius:6px;font-size:14px;line-height:1.4;max-width:230px}
+.math{border-top:1px solid var(--line)}.eq{font:italic 19px/1.9 Georgia,"Times New Roman",serif;overflow-x:auto;white-space:nowrap;margin:0 0 14px;max-width:none}
+@media(max-width:820px){.lab{grid-template-columns:minmax(0,1fr)}.charts{grid-row:1}}
+</style>
+<section class="band tint" id="experiment"><div class="in">
+  <h2>The code: small steps downhill</h2>
+  <p>The machine starts with a flat line at zero, which is a terrible guess. At each step it asks: which small change of slope and height would reduce the error? It makes that change, then asks again. This is called <b>gradient descent</b>.</p>
+  <p>The size of each correction is the <b>learning rate</b>. You choose it, not the machine.</p>
+
+  <fieldset class="guess"><legend>What do you expect if we make the learning rate much larger?</legend>
+    <div class="opts" id="opts"><button data-g="0">It always learns faster</button><button data-g="1">Faster at first, then it breaks</button><button data-g="2">Nothing changes</button></div>
+    <p class="reply" id="reply" aria-live="polite">Choose an answer, then test it.</p>
+  </fieldset>
+
+  <div class="lab">
+    <div>
+      <div data-ctl="lr"></div><div data-ctl="n"></div><div data-ctl="noise"></div><div data-ctl="days"></div>
+      <div class="btns"><button class="main" id="play">Play the steps</button><button id="reset">Reset</button></div>
+    </div>
+    <div class="charts">
+      <div class="nums" id="nums"></div>
+      <div><h3 id="fith">The line and the data</h3><svg id="fit" role="img" aria-labelledby="fith"></svg></div>
+      <div><h3 id="lossh">Average squared error at each step</h3><svg id="loss" role="img" aria-labelledby="lossh"></svg></div>
+      <p class="say" id="say" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <details class="codebox" id="codebox" open><summary>The Python code behind these charts</summary>
+    <p>The sliders write into the first lines of this code. Change anything you like, then press Run. A mistake cannot break the page: Reset brings everything back.</p>
+    <p class="state" id="state" role="status">Python has not started yet.</p>
+    <label for="code" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Python code</label>
+    <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+    <div class="btns" style="margin-top:14px"><button class="main" id="run" disabled>Run</button><button id="copy">Copy the code</button></div>
+    <pre id="out" aria-live="polite" hidden></pre>
+  </details>
+
+  <details class="math"><summary>The math</summary>
+    <p>The model is a line, where <i>x</i> is the temperature after rescaling (mean 0, standard deviation 1):</p>
+    <p class="eq">ŷ = w x + b</p>
+    <p>The error to reduce is the mean of the squared gaps over the <i>n</i> days:</p>
+    <p class="eq">L(w, b) = (1/n) Σ (w x<sub>i</sub> + b − y<sub>i</sub>)<sup>2</sup></p>
+    <p>Its two partial derivatives say which way is uphill, so each step goes the opposite way. The learning rate is η:</p>
+    <p class="eq">w ← w − η · (2/n) Σ (ŷ<sub>i</sub> − y<sub>i</sub>) x<sub>i</sub><br>b ← b − η · (2/n) Σ (ŷ<sub>i</sub> − y<sub>i</sub>)</p>
+    <p>Because <i>x</i> is rescaled, each step multiplies the remaining distance to the best <i>w</i> and <i>b</i> by exactly (1 − 2η). That gives three regimes. Below 0.5 the line approaches smoothly. Between 0.5 and 1 it overshoots and comes back. Above 1 the distance grows at each step, and the error explodes.</p>
+    <p>For a straight line, a direct formula gives the best answer without any steps. We use gradient descent here because the same idea still works for models that have no such formula, including the neural network of chapter 8.</p>
+  </details>
+</div></section>
+
+<style>#far{height:clamp(270px,34vw,370px)}.ask b.big{display:block;font:800 clamp(34px,5vw,48px)/1.1 "Schibsted Grotesk",Arial,sans-serif;font-variant-numeric:tabular-nums}</style>
+<section class="band" id="limits"><div class="in">
+  <h2>The limits: a line does not know when to stop</h2>
+  <div class="two">
+    <div class="ask">
+      <p>Your trained model can now answer for any temperature. Start with tomorrow's 3&nbsp;°C, then try a summer day.</p>
+      <div class="ctl"><label for="askT">Temperature <output id="askTo"></output></label><input type="range" id="askT" min="-5" max="35" step="1" value="3"></div>
+      <p>The model predicts <b class="big" id="askY"></b></p>
+      <p id="askSay" aria-live="polite"></p>
+      <p><button id="summer" aria-pressed="false">Show the summer days</button></p>
+    </div>
+    <div><h3 id="farh">Beyond the training data</h3><svg id="far" role="img" aria-labelledby="farh"></svg></div>
+  </div>
+  <div class="two" style="margin-top:36px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));row-gap:12px">
+    <div><h3>It only knows what it has seen</h3><p>The model learned from days between −2 and 14&nbsp;°C. Outside that range it just extends the line, with no warning.</p></div>
+    <div><h3>It can only be straight</h3><p>In summer, air conditioning pushes demand up again. No straight line can follow a curve that falls and then rises. Chapter 2 deals with this.</p></div>
+    <div><h3>One strange day can pull it away</h3><p>Errors are squared, so a gap twice as large counts four times as much. A single faulty record can tilt the whole line.</p></div>
+    <div><h3>It finds a link, not a cause</h3><p>Here cold really does cause demand, because we built the data that way. On real data, a good line alone does not prove it.</p></div>
+  </div>
+</div></section>
+
+<style>.goal{display:grid;gap:10px;margin:0 0 20px;padding:0;list-style:none}.goal li{padding:12px 16px;border:2px solid var(--ink);border-radius:8px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}.goal li.ok{background:var(--ink);color:var(--bg)}.goal b{font-variant-numeric:tabular-nums}</style>
+<section class="band sun" id="challenge"><div class="in">
+  <h2>The challenge: learn it in fewer than 20 steps</h2>
+  <div class="two">
+    <div>
+      <p>Even the best possible line keeps some error, because the days vary at random. Get within 1% of that smallest possible error, using 19 steps or fewer.</p>
+      <div data-ctl="lr"></div><div data-ctl="n"></div>
+    </div>
+    <div>
+      <ul class="goal"><li id="g1"><span>19 steps or fewer</span><b></b></li><li id="g2"><span>Within 1% of the smallest error</span><b></b></li></ul>
+      <p id="won" aria-live="polite"></p>
+      <details><summary>Give me a hint</summary><p>With small steps, 19 is not enough. Raise the learning rate little by little and watch the second box. Go too far and the line starts jumping from one side to the other.</p></details>
+      <details><summary>Going further</summary><p>One learning rate reaches the best line in a single step. Find it with the slider, then open “The math” above to see why it works. That trick depends on this tidy problem: larger models offer no such shortcut.</p></details>
+    </div>
+  </div>
+</div></section>
+
+<style>.next{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 48px}.next li{padding:18px 0;border-top:2px solid var(--ink);scroll-margin-top:80px}.next h3{margin:0 0 4px}.next p{margin:0}</style>
+<section class="band" id="next-chapters"><div class="in">
+  <h2>Coming next: seven more methods</h2>
+  <p>Each one is simple, still useful today, and adds a single new idea.</p>
+  <ol class="next" id="next"></ol>
+</div></section>
+</main>
+
+<footer class="band tint"><div class="in">
+  <p><b>Learning how machine learns</b>, by Anna Paula Bacalhau. <a href="https://apbacalhau.com">apbacalhau.com</a></p>
+  <p style="font-size:15px;margin:0">Text: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, reuse it with credit. Code: <a href="https://opensource.org/license/mit">MIT licence</a>. Python runs in your browser with Pyodide, loaded from jsDelivr; nothing you type is sent anywhere. <a href="https://apbacalhau.com/en/legal-notice.html">Legal notice</a>.</p>
+</div></footer>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- chapters ---------- */
+const CH=[['linear-regression','Linear regression'],
+['polynomial-regression','Polynomial regression','The same city over a whole year. When does a flexible curve stop learning and start memorising?'],
+['logistic-regression','Logistic regression','Is this message spam? Predicting a yes or a no, and choosing where to draw the boundary.'],
+['regression-tree','Regression tree','How many shared bikes will be needed? Learning by asking a series of simple questions.'],
+['k-means','K-means','Redraw a photo with only a few colours. Finding groups when nobody has labelled the data.'],
+['pca','PCA','Handwritten digits, each made of 64 numbers, summed up on 2 axes.'],
+['t-sne','t-SNE','The same digits on a map that keeps neighbours together, and how that map can mislead you.'],
+['neural-network','A small neural network','Recognising the digits. All the ideas of the guide, working together.']];
+$('menulist').innerHTML=CH.map((c,i)=>`<li><a href="#${c[0]}"><span>${i+1}. ${c[1]}</span>${i?'<small>soon</small>':''}</a></li>`).join('');
+$('next').innerHTML=CH.slice(1).map((c,i)=>`<li id="${c[0]}"><h3>${i+2}. ${c[1]}</h3><p>${c[2]}</p></li>`).join('');
+$('menulist').onclick=()=>{$('menu').open=false};
+document.addEventListener('click',e=>{if(!$('menu').contains(e.target))$('menu').open=false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('menu').open=false});
+
+/* ---------- simulated days: the same random draws feed the page and Python ---------- */
+let seed=20270;const rnd=()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const U=[],Z=[];for(let i=0;i<200;i++){U.push(rnd());Z.push(Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(2*Math.PI*rnd()))}
+const makeDays=(n,noise)=>{const t=[],d=[];for(let i=0;i<n;i++){t.push(-2+16*U[i]);d.push(170-6*t[i]+noise*Z[i])}return{t,d}};
+
+/* ---------- settings, linked to the code ---------- */
+const DEF={lr:.05,n:30,noise:8,days:60};let P={...DEF};
+const CTL={lr:['Learning rate','learning_rate',.01,1.1,.01,'How big each correction is'],n:['Number of steps','n_steps',1,100,1,'How many corrections it makes'],noise:['Noise (MW)','noise',0,30,1,'How much days vary at random'],days:['Number of days','n_days',5,200,1,'How many examples it learns from']};
+const fmt=(k,v)=>k==='lr'?String(+(+v).toFixed(4)):String(v);
+const template=p=>`import numpy as np
+
+# --- Settings (linked to the sliders) ---
+learning_rate = ${fmt('lr',p.lr)}
+n_steps = ${p.n}
+noise = ${p.noise}
+n_days = ${p.days}
+
+# --- Data: temperature in °C, demand in MW ---
+temperature, demand = make_days(n_days, noise)
+
+# Rescale the temperature: mean 0, spread 1
+x = (temperature - temperature.mean()) / temperature.std()
+
+# --- Start with a flat line at zero ---
+slope, intercept = 0.0, 0.0
+history = [(slope, intercept)]
+
+# --- Learn, one small correction at a time ---
+for step in range(n_steps):
+    prediction = slope * x + intercept
+    error = prediction - demand
+    slope = slope - learning_rate * 2 * (error * x).mean()
+    intercept = intercept - learning_rate * 2 * error.mean()
+    history.append((slope, intercept))
+
+final_error = slope * x + intercept - demand
+print("Final average squared error:", round((final_error**2).mean(), 1))
+`;
+const setIn=(src,k,v)=>src.replace(new RegExp('^('+CTL[k][1]+'\\s*=\\s*)[^#\\n]*?(\\s*(?:#.*)?)$','m'),(m,a,b)=>a+fmt(k,v)+b);
+const readIn=src=>{const p={};for(const k in CTL){const m=src.match(new RegExp('^'+CTL[k][1]+'\\s*=\\s*([-+\\d.eE]+)\\s*(?:#.*)?$','m'));if(m&&isFinite(+m[1]))p[k]=+m[1]}return p};
+const code=$('code');code.value=template(P);
+const isPlain=()=>{const p=readIn(code.value);return Object.keys(p).length===4&&code.value.trim()===template(p).trim()};
+
+let uid=0;const outs=[];
+document.querySelectorAll('[data-ctl]').forEach(el=>{const k=el.dataset.ctl,c=CTL[k],id='s-'+k+'-'+(uid++);el.className='ctl';
+ el.innerHTML=`<label for="${id}">${c[0]} <output for="${id}"></output></label><input type="range" id="${id}" min="${c[2]}" max="${c[3]}" step="${c[4]}"><small>${c[5]}</small>`;
+ const inp=el.querySelector('input');outs.push([k,inp,el.querySelector('output')]);
+ inp.oninput=()=>{P[k]=+inp.value;code.value=setIn(code.value,k,P[k]);stop();sync();compute()}});
+const sync=()=>outs.forEach(([k,i,o])=>{i.value=P[k];o.textContent=fmt(k,P[k])});
+
+/* ---------- model runs. R holds the run on screen: lines are in °C units ---------- */
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const mse=(l,t,d)=>{let s=0;for(let i=0;i<t.length;i++){const e=l[0]*t[i]+l[1]-d[i];s+=e*e}return s/t.length};
+const best=(t,d)=>{const mt=mean(t),md=mean(d);let a=0,b=0;for(let i=0;i<t.length;i++){a+=(t[i]-mt)*(d[i]-md);b+=(t[i]-mt)**2}const s=a/b;return[s,md-s*mt]};
+const finish=(t,d,lines,by)=>{const b=best(t,d);return{t,d,lines,by,best:mse(b,t,d),loss:lines.map(l=>{const v=mse(l,t,d);return isFinite(v)?v:1e300})}};
+const learn=p=>{const{t,d}=makeDays(p.days,p.noise),m=mean(t),sd=Math.sqrt(mean(t.map(v=>(v-m)**2))),x=t.map(v=>(v-m)/sd);let w=0,b=0;const L=[[0,0]];
+ for(let k=0;k<p.n;k++){let gw=0,gb=0;for(let i=0;i<x.length;i++){const e=w*x[i]+b-d[i];gw+=e*x[i];gb+=e}w-=p.lr*2*gw/x.length;b-=p.lr*2*gb/x.length;L.push([w/sd,b-w*m/sd])}
+ return finish(t,d,L,'page')};
+let R=learn(P),view=P.n;
+const legal=p=>p.n>=0&&p.n<=5000&&Number.isInteger(p.n)&&p.days>=2&&p.days<=200&&Number.isInteger(p.days);
+
+/* ---------- drawing ---------- */
+const lin=(a,b,c,d)=>v=>c+(v-a)/(b-a)*(d-c);
+const seg=(x1,y1,x2,y2,a)=>`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" ${a}/>`;
+const cl=v=>Math.max(-1e5,Math.min(1e5,v));
+function plot(svg,o){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const l=o.bare?6:44,r=o.bare?6:14,t=14,b=o.bare?8:42,[x0,x1]=o.x,[y0,y1]=o.y,X=lin(x0,x1,l,W-r),Y=lin(y0,y1,H-b,t);let s='';
+ if(!o.bare){for(const v of o.yt)s+=seg(l,Y(v),W-r,Y(v),'stroke="var(--line)"')+`<text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  for(const v of o.xt)s+=`<text x="${X(v)}" y="${H-b+20}" text-anchor="middle">${v}</text>`;
+  s+=`<text x="${W-r}" y="${H-4}" text-anchor="end">Temperature (°C)</text><text x="${l+4}" y="${t+2}">Demand (MW)</text>`}
+ if(o.zone)s=`<rect x="${X(o.zone[0])}" y="${t}" width="${X(o.zone[1])-X(o.zone[0])}" height="${H-b-t}" fill="var(--tint)"/>`+s+`<text x="${X(o.zone[0])+6}" y="${H-b-8}">seen in training</text>`;
+ const L=o.line,f=v=>L[0]*v+L[1],id=svg.id+'c';
+ s+=`<clipPath id="${id}"><rect x="${l}" y="${t}" width="${W-l-r}" height="${H-b-t}"/></clipPath><g clip-path="url(#${id})">`;
+ if(o.sticks)o.t.forEach((v,i)=>{s+=seg(X(v),cl(Y(o.d[i])),X(v),cl(Y(f(v))),`stroke="var(--err)" stroke-width="${o.bare?2.5:1.5}" opacity="${o.bare?.85:.6}"`)});
+ if(o.truth)s+=seg(X(x0),Y(170-6*x0),X(x1),Y(170-6*x1),'stroke="var(--soft)" stroke-width="2" stroke-dasharray="3 6"');
+ s+=seg(X(x0),cl(Y(f(x0))),X(x1),cl(Y(f(x1))),`stroke="var(--ink)" stroke-width="${o.bare?6:3.5}" stroke-linecap="round"`);
+ o.t.forEach((v,i)=>{s+=`<circle cx="${X(v).toFixed(1)}" cy="${cl(Y(o.d[i])).toFixed(1)}" r="${o.bare?7:4.5}" fill="var(--data)" stroke="var(--bg)" stroke-width="1.5"/>`});
+ (o.extra||[]).forEach(p=>{s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.5" fill="none" stroke="var(--data)" stroke-width="2"/>`});
+ if(o.ask!=null){const y=cl(Y(f(o.ask)));s+=seg(X(o.ask),H-b,X(o.ask),y,'stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 4"')+`<circle cx="${X(o.ask)}" cy="${y}" r="9" fill="var(--sun)" stroke="var(--ink)" stroke-width="3"/>`}
+ s+='</g>';
+ (o.labels||[]).forEach(q=>{const y=Y(q[1]);s+=`<text x="${X(q[0])}" y="${y}" style="fill:var(--ink);font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:4px" text-anchor="${q[3]||'start'}">${q[2]}</text>`});
+ svg.innerHTML=s;svg._m={X,Y,l,r,t,b,W,H}}
+const nice=v=>v>=1e6?v.toExponential(1).replace('e+',' × 10^'):v>=1000?Math.round(v).toLocaleString('en'):v>=10?v.toFixed(0):v.toFixed(1);
+
+function drawFit(){plot($('fit'),{x:[-3,15],y:[0,220],xt:[0,5,10,15],yt:[0,50,100,150,200],t:R.t,d:R.d,line:R.lines[view],sticks:1,truth:1,labels:[[14.8,200,'dotted: the true rule','end']]})}
+function drawLoss(){const s=$('loss'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const l=60,r=14,t=12,b=40,fl=.1,g=v=>Math.log10(Math.max(fl,Math.min(v,1e12))),lo=Math.floor(g(Math.min(R.best,...R.loss))),hi=Math.max(lo+1,Math.ceil(g(Math.max(...R.loss)))),N=Math.max(1,R.loss.length-1),X=lin(0,N,l,W-r),Y=lin(lo,hi,H-b,t);let h='';const st=Math.ceil((hi-lo)/4);
+ for(let p=lo;p<=hi;p+=st)h+=seg(l,Y(p),W-r,Y(p),'stroke="var(--line)"')+`<text x="${l-8}" y="${Y(p)+4}" text-anchor="end">${p<=5?(10**p).toLocaleString('en'):'10^'+p}</text>`;
+ if(R.best>=fl)h+=seg(l,Y(g(R.best)),W-r,Y(g(R.best)),'stroke="var(--soft)" stroke-width="2" stroke-dasharray="3 6"')+`<text x="${l+6}" y="${Y(g(R.best))+16}" style="paint-order:stroke;stroke:var(--tint);stroke-width:4px">smallest possible error</text>`;
+ h+=`<polyline fill="none" stroke="var(--err)" stroke-width="2.5" stroke-linejoin="round" points="${R.loss.map((v,i)=>X(i).toFixed(1)+','+Y(g(v)).toFixed(1)).join(' ')}"/>`;
+ h+=seg(X(view),t,X(view),H-b,'stroke="var(--ink)" stroke-width="1.5"')+`<circle cx="${X(view)}" cy="${Y(g(R.loss[view]))}" r="6" fill="var(--err)" stroke="var(--bg)" stroke-width="2"/>`;
+ h+=`<text x="${l}" y="${H-b+20}" text-anchor="middle">0</text><text x="${W-r}" y="${H-b+20}" text-anchor="end">step ${N}</text><text x="${(l+W)/2}" y="${H-4}" text-anchor="middle">Each gridline is ${(10**st).toLocaleString("en")} times the one below</text>`;
+ s.innerHTML=h;s._x=px=>Math.max(0,Math.min(N,Math.round((px-l)/(W-r-l)*N)))}
+function words(){const n=R.loss.length-1,a=R.loss[n],p=n?R.loss[n-1]:a,L=R.lines[n],over=(a-R.best)/Math.max(R.best,1e-9);let s;
+ if(a>R.loss[0]*1.05)s='The error exploded. Each correction overshoots by more than the one before, so the line gets further away.';
+ else if(a<=R.best*1.01+1e-6)s=`It has learned. The machine found that each extra degree lowers demand by ${(-L[0]).toFixed(1)} MW; the true rule says 6.`;
+ else if(p>a*1.02||n<3)s='It is still learning. Give it more steps, or a larger learning rate.';
+ else s='It has slowed down before reaching the best line. Compare the two dotted lines.';
+ if(P.lr>.5&&P.lr<1&&a<=R.loss[0])s+=' Notice how it jumps from one side of the best line to the other on the way.';
+ $('say').textContent=s+(isPlainRun?' ':' You are looking at your own version of the code.');
+ $('nums').innerHTML=[[view+' of '+n,'step shown'],[nice(R.loss[view])+'','average squared error'],[(Math.abs(R.lines[view][0])<1e5?R.lines[view][0].toFixed(1).replace('-','−'):'off the chart'),'slope (MW per °C)']].map(q=>`<div><b>${esc(q[0])}</b>${q[1]}</div>`).join('');
+ const o1=n<=19,o2=a<=R.best*1.01+1e-6;$('g1').className=o1?'ok':'';$('g2').className=o2?'ok':'';$('g1').lastChild.textContent=n+(o1?', done':'');$('g2').lastChild.textContent=o2?'done':over<10?'+'+(over*100).toFixed(over<.1?1:0)+'%':'far off';
+ $('won').innerHTML=o1&&o2?`<b>You did it in ${n} step${n>1?'s':''}.</b> You just tuned a <i>hyperparameter</i>: a setting the machine does not learn by itself.`:'Both boxes need to be filled.'}
+let isPlainRun=true,summer=false;
+const SUM=[];for(let i=0;i<34;i++){const t=14+20*rnd();SUM.push([t,Math.max(80,80+5*(t-20))+(rnd()+rnd()-1)*12])}
+function drawFar(){const L=R.lines[R.lines.length-1],T=+$('askT').value,y=L[0]*T+L[1];$('askTo').textContent=String(T).replace('-','−')+' °C';
+ $('askY').textContent=Math.abs(y)<1e5?Math.round(y).toString().replace('-','−')+' MW':'nonsense';
+ const ok=R.loss[R.loss.length-1]<=R.best*3+1;
+ $('askSay').textContent=!ok?'This model has not learned well yet. Go back to the code and improve it first.':T>=-2&&T<=14?'This is inside the range it learned from, so the answer is worth trusting.':y<0?'Negative demand: the city would be producing electricity by staying warm. The model has no idea this is absurd.':'It has never seen a day like this. It is only extending the line.';
+ plot($('far'),{x:[-6,36],y:[-60,220],xt:[0,10,20,30],yt:[-50,0,50,100,150,200],t:R.t,d:R.d,line:L,zone:[-2,14],ask:T,extra:summer?SUM:[],labels:summer?[[35,185,'open circles: summer days it never saw','end']]:[]})}
+const show=()=>{drawFit();drawLoss();words()};
+const draw=()=>{show();drawFar()};
+$('askT').oninput=drawFar;$('summer').onclick=()=>{summer=!summer;$('summer').setAttribute('aria-pressed',summer);$('summer').textContent=(summer?'Hide':'Show')+' the summer days';drawFar()};
+
+/* ---------- play and inspect ---------- */
+let timer=0;const stop=()=>{clearInterval(timer);timer=0;$('play').textContent='Play the steps'};
+$('play').onclick=()=>{if(timer)return stop();const n=R.lines.length-1;view=0;show();$('play').textContent='Pause';timer=setInterval(()=>{view=Math.min(n,view+Math.max(1,Math.round(n/80)));show();if(view>=n)stop()},Math.max(60,Math.min(260,4500/n)))};
+const tip=(e,h)=>{const t=$('tip');if(!h){t.hidden=true;return}t.innerHTML=h;t.hidden=false;t.style.left=Math.max(8,Math.min(innerWidth-t.offsetWidth-8,e.clientX+14))+'px';t.style.top=Math.max(8,e.clientY-t.offsetHeight-12)+'px'};
+$('loss').onpointermove=$('loss').onpointerdown=e=>{stop();view=$('loss')._x(e.clientX-$('loss').getBoundingClientRect().left);show();tip(e,`Step ${view}<br>Error ${esc(nice(R.loss[view]))}`)};
+$('loss').onpointerleave=()=>{view=R.lines.length-1;show();tip()};
+$('fit').onpointermove=$('fit').onpointerdown=e=>{const m=$('fit')._m,b=$('fit').getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top;let k=-1,q=26**2;R.t.forEach((v,i)=>{const z=(m.X(v)-px)**2+(m.Y(R.d[i])-py)**2;if(z<q){q=z;k=i}});if(k<0)return tip();const L=R.lines[view],f=L[0]*R.t[k]+L[1];tip(e,`${R.t[k].toFixed(1)} °C<br>Observed ${R.d[k].toFixed(0)} MW<br>Model ${esc(nice2(f))} MW<br>Gap ${esc(nice2(f-R.d[k]))} MW`)};
+const nice2=v=>Math.abs(v)<1e5?Math.round(v).toString().replace('-','−'):'huge';
+$('fit').onpointerleave=()=>tip();
+
+/* ---------- Python, in a worker so that a runaway loop cannot freeze the page ---------- */
+const PY='https://cdn.jsdelivr.net/pyodide/v0.27.7/full/';
+const WORK=`let py;const say=m=>postMessage({state:m});
+onmessage=async e=>{const m=e.data;if(m.init){try{say('Python is loading in the background (about 15 MB, the first time only).');importScripts(m.url+'pyodide.js');py=await loadPyodide({indexURL:m.url});say('Python is ready. Now loading NumPy, its number library.');await py.loadPackage('numpy');
+py.globals.set('_u',py.toPy(m.U));py.globals.set('_z',py.toPy(m.Z));py.runPython(m.boot);postMessage({ready:1})}catch(x){postMessage({dead:String(x)})}return}
+try{py.globals.set('_src',m.src);postMessage({id:m.id,res:py.runPython('_run(_src)')})}catch(x){postMessage({id:m.id,err:String(x)})}};`;
+const BOOT=`
+import json, io, contextlib, traceback
+import numpy as np
+_U = np.array(_u, dtype=float); _Z = np.array(_z, dtype=float)
+def make_days(n_days, noise):
+    if int(n_days) != n_days or not 2 <= n_days <= 200:
+        raise ValueError("n_days must be a whole number between 2 and 200")
+    t = -2 + 16 * _U[:int(n_days)]
+    return t, 170 - 6 * t + noise * _Z[:int(n_days)]
+def _run(src):
+    out = io.StringIO()
+    env = {"make_days": make_days, "__name__": "__main__"}
+    try:
+        with contextlib.redirect_stdout(out), np.errstate(all="ignore"):
+            exec(compile(src, "code", "exec"), env)
+        for k in ("temperature", "demand", "x", "history"):
+            if k not in env: raise NameError("The charts need a variable called '%s'" % k)
+        t = np.asarray(env["temperature"], float); d = np.asarray(env["demand"], float); x = np.asarray(env["x"], float)
+        if not (t.ndim == 1 and 2 <= t.size == d.size == x.size): raise ValueError("temperature, demand and x must be lists of the same length")
+        h = np.asarray(env["history"], float)
+        if h.ndim != 2 or h.shape[1] != 2: raise ValueError("history must be a list of (slope, intercept) pairs")
+        if len(h) > 5001: raise ValueError("The charts can show at most 5000 steps")
+        a, c = np.polyfit(t, x, 1)
+        with np.errstate(all="ignore"):
+            lines = np.nan_to_num(np.column_stack([h[:,0]*a, h[:,0]*c + h[:,1]]), nan=1e150, posinf=1e150, neginf=-1e150)
+        return json.dumps({"t": t.tolist(), "d": d.tolist(), "lines": lines.tolist(), "out": out.getvalue()[:4000]})
+    except SyntaxError as e:
+        return json.dumps({"error": "Line %s: %s" % (e.lineno, e.msg), "out": out.getvalue()[:4000]})
+    except BaseException as e:
+        ln = [f.lineno for f in traceback.extract_tb(e.__traceback__) if f.filename == "code"]
+        return json.dumps({"error": ("Line %s: " % ln[-1] if ln else "") + type(e).__name__ + ": " + str(e), "out": out.getvalue()[:4000]})
+`;
+let W=null,ready=false,dead=false,job=0,watch=0,deb=0;
+const state=s=>$('state').textContent=s;
+const READY='Python is ready. The charts come from the code below.';
+function startPy(){ready=false;try{W=new Worker(URL.createObjectURL(new Blob([WORK],{type:'text/javascript'})));W.onmessage=e=>onPy(e.data);W.onerror=e=>onPy({dead:e.message||'worker'});W.postMessage({init:1,url:PY,boot:BOOT,U,Z})}catch(x){onPy({dead:String(x)})}}
+function onPy(m){if(m.state)return state(m.state);
+ if(m.dead){dead=true;$('run').disabled=true;console.warn('Python:',m.dead);return state('Python could not load here, so edits to the code will not run. The sliders still work: the page does the same calculation itself. Try reloading, or another network.')}
+ if(m.ready){ready=true;$('run').disabled=false;state(READY);return runPy(false)}
+ if(m.id!==job)return;clearTimeout(watch);$('run').disabled=false;$('run').textContent='Run';const o=$('out');
+ let r;try{r=m.err?{error:m.err}:JSON.parse(m.res)}catch(x){r={error:'The result could not be read.'}}
+ o.hidden=false;o.className=r.error?'bad':'';o.textContent=(r.out||'')+(r.error?r.error+'\nThe charts still show the last run that worked.':'')||'Done. Nothing was printed.';
+ if(r.error)return;const was=view,full=view===R.lines.length-1;R=finish(r.t,r.d,r.lines,'python');isPlainRun=isPlain();view=full||was>=R.lines.length||!timer?R.lines.length-1:was;draw()}
+function runPy(){if(!ready)return;job++;W.postMessage({id:job,src:code.value});$('run').disabled=true;$('run').textContent='Running';clearTimeout(watch);
+ watch=setTimeout(()=>{W.terminate();job++;const o=$('out');o.hidden=false;o.className='bad';o.textContent='Stopped after 10 seconds. Is there a loop that never ends? Python is restarting; change the code before you run it again.';$('run').textContent='Run';halted=true;startPy()},10000)}
+let halted=false;
+const _on=onPy;onPy=function(m){if(m.ready&&halted){halted=false;ready=true;$('run').disabled=false;return state('Python is ready again.')}return _on(m)};
+/* A slider move draws at once with the page's own copy of the calculation, then Python confirms it. */
+function compute(){if(isPlain()&&legal(P)){R=learn(P);isPlainRun=true;view=R.lines.length-1;draw()}clearTimeout(deb);deb=setTimeout(()=>{if(ready)runPy()},250)}
+$('run').onclick=()=>{stop();const p=readIn(code.value);Object.assign(P,p);sync();runPy()};
+code.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(!$('run').disabled)$('run').click()}};
+$('reset').onclick=()=>{stop();P={...DEF};code.value=template(P);$('out').hidden=true;sync();compute()};
+$('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText('# make_days() is supplied by the guide. To run this elsewhere, keep the next lines.\nimport numpy as np\ndef make_days(n_days, noise, rng=np.random.default_rng(0)):\n    t = rng.uniform(-2, 14, n_days)\n    return t, 170 - 6 * t + rng.normal(0, 1, n_days) * noise\n\n'+code.value);b.textContent='Copied'}catch(x){code.select();b.textContent='Press Ctrl or Cmd + C'}setTimeout(()=>b.textContent='Copy the code',2000)};
+
+/* ---------- prediction ---------- */
+const REPLY=['Good instinct, but only up to a point.','Exactly.','It changes a lot, in fact.'];
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('opts').children].forEach(c=>c.setAttribute('aria-pressed',c===b));
+ $('reply').innerHTML=esc(REPLY[+b.dataset.g])+' Now see it: try <button data-lr="0.2">0.2</button> <button data-lr="0.9">0.9</button> <button data-lr="1.05">1.05</button>'};
+$('reply').onclick=e=>{const v=e.target.dataset?.lr;if(!v)return;P.lr=+v;code.value=setIn(code.value,'lr',P.lr);sync();stop();compute();$('fith').scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});if(!calm)setTimeout(()=>{if(!timer)$('play').click()},500)};
+
+/* ---------- top picture ---------- */
+const H=learn({lr:.045,n:44,noise:13,days:24});let hs=calm?44:3,ht=0;
+const hero=()=>plot($('heroviz'),{bare:1,x:[-3,15],y:[20,215],t:H.t,d:H.d,line:H.lines[hs],sticks:1});
+const heroPlay=()=>{clearInterval(ht);if(calm){hs=hs===44?8:44;return hero()}hs=3;hero();ht=setInterval(()=>{hs++;hero();if(hs>=44)clearInterval(ht)},110)};
+$('replay').onclick=heroPlay;
+
+/* ---------- start ---------- */
+{const d=makeDays(6,8);$('rows').innerHTML=d.t.map((v,i)=>`<tr><td>${i+1}</td><td>${v.toFixed(1).replace('-','−')}</td><td>${d.d[i].toFixed(0)}</td></tr>`).join('')}
+if(innerWidth<700)$('codebox').open=false;
+const ro=new ResizeObserver(()=>{hero();draw()});['heroviz','fit','loss','far'].forEach(i=>ro.observe($(i)));
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({code:code.value}));
+const boot=d=>{if(d?.code){code.value=d.code;Object.assign(P,readIn(d.code))}sync();if(isPlain()&&legal(P)){R=learn(P);view=R.lines.length-1}draw();heroPlay();setTimeout(startPy,600)};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>

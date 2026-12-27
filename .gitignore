@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Playwright
+test-results/
+playwright-report/
+
+# Secrets
+.env
+
+# Private working notes (never public)
+docs/decisions.md
+.claude/methods.md
