@@ -27,9 +27,12 @@ Each chapter follows the same path: the method and its uses, the problem, the da
 
 ## Structure
 ```
-index.html     the guide (currently chapter 1; one page per chapter is planned)
-fonts/         hosted fonts (SIL Open Font License)
-tests/         browser tests with Playwright and the real Pyodide
+index.html                 the cover: all eight chapters
+linear-regression.html     chapter 1 (one page per chapter, named after the method)
+polynomial-regression.html … neural-network.html   chapters 2 to 8, coming soon
+common.css, common.js      styles and code shared by every page
+fonts/                     hosted fonts (SIL Open Font License)
+tests/                     browser tests with Playwright and the real Pyodide
 ```
 
 ## Run it
@@ -44,7 +47,7 @@ python3 -m venv .venv
 ```
 
 ## Status
-Chapter 1 is online. The guide is being split into one page per chapter; chapters 2 to 8 are coming.
+Chapter 1 is online. Chapters 2 to 8 have their page and are coming soon.
 
 ## Licence
 By Anna Paula Bacalhau, [apbacalhau.com](https://apbacalhau.com). Text: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code: MIT, see `LICENSE`. Fonts: SIL Open Font License, see `fonts/LICENSES.txt`.

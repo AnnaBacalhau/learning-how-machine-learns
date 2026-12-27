@@ -1,9 +1,12 @@
-"""Tests de la page dans un vrai navigateur, avec le vrai Python (Pyodide).
+"""Browser tests for every page of the guide, with the real Python (Pyodide).
 
-PYODIDE_URL permet d'utiliser une copie de Pyodide servie ailleurs que sur jsDelivr.
+Run:  .venv/bin/python tests/test_page.py
+PYODIDE_URL lets you use a copy of Pyodide served somewhere other than jsDelivr.
 """
 import os
+import re
 import threading
+import urllib.request
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -13,13 +16,29 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 CDN = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/"
 
+# The chapters, in order: file name without .html, title. Must match CH in common.js.
+CHAPTERS = [
+    ("linear-regression", "Linear regression"),
+    ("polynomial-regression", "Polynomial regression"),
+    ("logistic-regression", "Logistic regression"),
+    ("regression-tree", "Regression tree"),
+    ("k-means", "K-means"),
+    ("pca", "PCA"),
+    ("t-sne", "t-SNE"),
+    ("neural-network", "A small neural network"),
+]
+READY = {"linear-regression"}
+PAGES = [""] + [slug + ".html" for slug, _ in CHAPTERS]
+
 
 class Handler(SimpleHTTPRequestHandler):
+    """Serves the folder, and can swap the Pyodide address in the HTML pages."""
+
     def do_GET(self):
-        if self.path != "/":
+        name = self.path.split("?")[0].lstrip("/") or "index.html"
+        if not name.endswith(".html") or not (ROOT / name).exists():
             return super().do_GET()
-        page = (ROOT / "index.html").read_text(encoding="utf-8")
-        assert CDN in page, "adresse de Pyodide introuvable dans index.html"
+        page = (ROOT / name).read_text(encoding="utf-8")
         body = page.replace(CDN, os.environ.get("PYODIDE_URL", CDN)).encode()
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -31,57 +50,138 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
 
+failures = []
+
+
 def check(name, ok):
-    print(("ok     " if ok else "ÉCHEC  ") + name)
-    assert ok, name
+    print(("ok      " if ok else "FAILED  ") + name)
+    if not ok:
+        failures.append(name)
+
+
+def common_checks(page, url, errors, label):
+    """Checks every page must pass: menu, internal links, no overflow, no JavaScript error."""
+    items = page.locator("#menulist li")
+    check(f"{label}: the menu lists the 8 chapters", items.count() == 8)
+    links = page.eval_on_selector_all("a[href]", "as => as.map(a => a.getAttribute('href'))")
+    broken = []
+    for href in sorted(set(links)):
+        if href.startswith(("http", "mailto:", "#")):
+            continue
+        target = url.rsplit("/", 1)[0] + "/" + href.split("#")[0]
+        try:
+            ok = urllib.request.urlopen(target).status == 200
+        except Exception:
+            ok = False
+        if not ok:
+            broken.append(href)
+    check(f"{label}: no broken internal link {broken or ''}", not broken)
+    for width in (1280, 390):
+        for scheme in ("light", "dark"):
+            page.set_viewport_size({"width": width, "height": 850})
+            page.emulate_media(color_scheme=scheme)
+            page.wait_for_timeout(150)
+            extra = page.evaluate("document.documentElement.scrollWidth - innerWidth")
+            check(f"{label}: no horizontal overflow ({width} px, {scheme})", extra <= 0)
+    page.set_viewport_size({"width": 1280, "height": 850})
+    page.emulate_media(color_scheme="light")
+    check(f"{label}: no JavaScript error {errors or ''}", not errors)
+
+
+def test_cover(browser, base):
+    page = browser.new_page(viewport={"width": 1280, "height": 850})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(base)
+    cards = page.locator(".chapters a")
+    check("cover: 8 chapter cards", cards.count() == 8)
+    hrefs = [cards.nth(i).get_attribute("href") for i in range(cards.count())]
+    check("cover: cards in the right order", hrefs == [slug + ".html" for slug, _ in CHAPTERS])
+    soon = page.locator(".chapters .soon").count()
+    check("cover: 7 chapters marked 'Coming soon'", soon == len(CHAPTERS) - len(READY))
+    check("cover: the animation is drawn", page.locator("#heroviz circle").count() > 0)
+    check("cover: a link starts chapter 1", page.locator("a.btn.main[href='linear-regression.html']").count() == 1)
+    common_checks(page, base, errors, "cover")
+    page.close()
+
+
+def test_soon(browser, base, i, slug, title):
+    page = browser.new_page(viewport={"width": 1280, "height": 850})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    url = base + slug + ".html"
+    page.goto(url)
+    label = f"chapter {i + 1} ({slug})"
+    check(f"{label}: title", page.inner_text("h1") == title)
+    check(f"{label}: says 'Coming soon'", "Coming soon" in page.text_content("header"))
+    current = page.locator("#menulist a[aria-current=page]")
+    check(f"{label}: the menu marks this chapter", current.count() == 1 and current.get_attribute("href") == slug + ".html")
+    common_checks(page, url, errors, label)
+    page.close()
+
+
+def test_linear_regression(browser, base):
+    page = browser.new_page(viewport={"width": 1280, "height": 850})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    url = base + "linear-regression.html"
+    page.goto(url)
+    text = lambda i: page.inner_text("#" + i)
+    page.wait_for_function(
+        "/come from|could not/.test(document.getElementById('state').textContent)", timeout=120000)
+    check("chapter 1: Python starts", "come from" in text("state"))
+    page.wait_for_function("!document.getElementById('out').hidden")
+    check("chapter 1: first Python result", "99.7" in text("out"))
+
+    def settings(lr, steps):
+        page.evaluate("""([a, b]) => {
+          const s = document.querySelectorAll('[data-ctl] input');
+          [a, b].forEach((v, i) => { s[i].value = v; s[i].dispatchEvent(new Event('input')) }) }""", [lr, steps])
+        before = text("nums")
+        page.wait_for_timeout(1200)
+        check(f"chapter 1: the page and Python agree (rate {lr}, {steps} steps)", before == text("nums"))
+
+    settings(0.2, 19)
+    check("chapter 1: challenge solved", "You did it" in text("won"))
+    settings(1.05, 60)
+    check("chapter 1: a step that is too large explodes", "exploded" in text("say"))
+
+    page.fill("#code", page.input_value("#code").replace("slope * x", "slop * x", 1))
+    page.click("#run")
+    page.wait_for_function("document.getElementById('out').className === 'bad'")
+    check("chapter 1: a Python error is explained", "slop" in text("out"))
+    page.click("#reset")
+
+    current = page.locator("#menulist a[aria-current=page]")
+    check("chapter 1: the menu marks this chapter", current.count() == 1 and current.get_attribute("href") == "linear-regression.html")
+    common_checks(page, url, errors, "chapter 1")
+    page.close()
+
+
+def test_chapter_list_matches():
+    """The list of chapters in common.js and in this file must stay the same."""
+    js = (ROOT / "common.js").read_text(encoding="utf-8")
+    found = re.findall(r"\['([a-z-]+)', '([^']+)'", js)
+    check("common.js lists the same chapters as the tests", found == CHAPTERS)
 
 
 def main():
+    test_chapter_list_matches()
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(ROOT)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    url = f"http://127.0.0.1:{server.server_port}/"
+    base = f"http://127.0.0.1:{server.server_port}/"
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        page = browser.new_page(viewport={"width": 1280, "height": 850})
-        errors = []
-        page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto(url)
-        text = lambda i: page.inner_text("#" + i)
-        page.wait_for_function(
-            "/come from|could not/.test(document.getElementById('state').textContent)", timeout=120000)
-        check("Python démarre", "come from" in text("state"))
-        page.wait_for_function("!document.getElementById('out').hidden")
-        check("résultat Python de départ", "99.7" in text("out"))
-
-        def settings(lr, steps):
-            page.evaluate("""([a, b]) => {
-              const s = document.querySelectorAll('[data-ctl] input');
-              [a, b].forEach((v, i) => { s[i].value = v; s[i].dispatchEvent(new Event('input')) }) }""", [lr, steps])
-            before = text("nums")
-            page.wait_for_timeout(1200)
-            check(f"page et Python d'accord (pas {lr}, {steps} étapes)", before == text("nums"))
-
-        settings(0.2, 19)
-        check("défi réussi", "You did it" in text("won"))
-        settings(1.05, 60)
-        check("un pas trop grand explose", "exploded" in text("say"))
-
-        page.fill("#code", page.input_value("#code").replace("slope * x", "slop * x", 1))
-        page.click("#run")
-        page.wait_for_function("document.getElementById('out').className === 'bad'")
-        check("erreur Python expliquée", "slop" in text("out"))
-        page.click("#reset")
-
-        for width in (1280, 390):
-            for scheme in ("light", "dark"):
-                page.set_viewport_size({"width": width, "height": 850})
-                page.emulate_media(color_scheme=scheme)
-                page.wait_for_timeout(200)
-                extra = page.evaluate("document.documentElement.scrollWidth - innerWidth")
-                check(f"pas de débordement ({width} px, {scheme})", extra <= 0)
-        check("aucune erreur JavaScript", not errors)
+        test_cover(browser, base)
+        test_linear_regression(browser, base)
+        for i, (slug, title) in enumerate(CHAPTERS):
+            if slug not in READY:
+                test_soon(browser, base, i, slug, title)
         browser.close()
     server.shutdown()
+    print()
+    print(f"{len(failures)} failure(s)" if failures else "All tests passed.")
+    raise SystemExit(1 if failures else 0)
 
 
 if __name__ == "__main__":
