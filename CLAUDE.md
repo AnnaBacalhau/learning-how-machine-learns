@@ -57,7 +57,7 @@ The tests check every page: the cover, chapter 1 with the real Python, and each 
 
 ## Publish
 Address: https://apbacalhau.com/learning-how-machine-learns/ (neighbouring repository `../apbacalhau-site`, read its README). A `git push` on `main` of that repository publishes automatically on Hostinger.
-1. Copy all the HTML pages, `common.css`, `common.js` and the `fonts/` folder into `../apbacalhau-site/learning-how-machine-learns/`. Never copy `docs/`, `tests/`, `.claude/` or `CLAUDE.md`.
+1. Run `.venv/bin/python tools/publish.py`: it runs the tests, then copies exactly the published files (HTML pages, `common.css`, `common.js`, `fonts/`) into `../apbacalhau-site/learning-how-machine-learns/`, and removes files that no longer exist here. `--dry-run` only shows what would change. Never edit the copy in the site by hand.
 2. The project cards are in `index.html` and `en/index.html` of the site: update them when a chapter is added.
 3. Python comes from jsDelivr: the site's legal notice says so, in the project's paragraph. If the guide loads anything else from outside, complete that paragraph, in French and in English.
 4. Ask Anna Paula before every `git push`.

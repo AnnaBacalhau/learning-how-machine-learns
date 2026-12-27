@@ -33,6 +33,7 @@ polynomial-regression.html … neural-network.html   chapters 2 to 8, coming soo
 common.css, common.js      styles and code shared by every page
 fonts/                     hosted fonts (SIL Open Font License)
 tests/                     browser tests with Playwright and the real Pyodide
+tools/publish.py           copies the guide into the website repository, after the tests
 ```
 
 ## Run it
@@ -45,6 +46,9 @@ python3 -m venv .venv
 .venv/bin/playwright install chromium
 .venv/bin/python tests/test_page.py
 ```
+
+## Publish it
+The website is a separate repository (`apbacalhau-site`). `.venv/bin/python tools/publish.py` runs the tests, then copies the published files into it; the website is then committed and pushed from there.
 
 ## Status
 Chapter 1 is online. Chapters 2 to 8 have their page and are coming soon.
