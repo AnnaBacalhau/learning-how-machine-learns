@@ -26,7 +26,7 @@ SITE = ROOT.parent / "apbacalhau-site"
 TARGET = SITE / "learning-how-machine-learns"
 
 # What the website needs, and nothing else. Private notes, tests and documents never leave this repository.
-PUBLISHED = ["*.html", "common.css", "common.js", "fonts/*"]
+PUBLISHED = ["*.html", "common.css", "common.js", "fonts/*", "data/*"]
 
 
 def published_files():

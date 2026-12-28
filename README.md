@@ -33,6 +33,7 @@ polynomial-regression.html chapter 2
 logistic-regression.html   chapter 3
 regression-tree.html … neural-network.html   chapters 4 to 8, coming soon
 common.css, common.js      styles and code shared by every page
+data/                      real data (chapter 3: Spambase), rebuilt by tools/make_spambase.py
 fonts/                     hosted fonts (SIL Open Font License)
 tests/                     browser tests with Playwright and the real Pyodide
 tools/publish.py           copies the guide into the website repository, after the tests
@@ -56,4 +57,4 @@ The website is a separate repository (`apbacalhau-site`). `.venv/bin/python tool
 Chapters 1 to 3 are online. Chapters 4 to 8 have their page and are coming soon.
 
 ## Licence
-By Anna Paula Bacalhau, [apbacalhau.com](https://apbacalhau.com). Text: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code: MIT, see `LICENSE`. Fonts: SIL Open Font License, see `fonts/LICENSES.txt`.
+By Anna Paula Bacalhau, [apbacalhau.com](https://apbacalhau.com). Text: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code: MIT, see `LICENSE`. Fonts: SIL Open Font License, see `fonts/LICENSES.txt`. Data of chapter 3: Spambase, by Mark Hopkins, Erik Reeber, George Forman and Jaap Suermondt (1999), UCI Machine Learning Repository, https://doi.org/10.24432/C53G6X, CC BY 4.0; we only shuffled the rows.

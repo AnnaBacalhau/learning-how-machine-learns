@@ -35,7 +35,7 @@ This repository is meant to be **public** on GitHub (`learning-how-machine-learn
 - Fixed colour roles: blue = data, solid ink line = model, magenta = error. Yellow = the guide itself.
 - Check the light theme, the dark theme and a 390 px width. No horizontal scrolling of the page.
 - Simple English, short sentences. Equations go in "The math" box.
-- Simulated data: always say so on the page.
+- Data: simulated in chapters 1 and 2 (always say so on the page), real from chapter 3 on (credit the source and its licence on the page and in the footer; keep a script in `tools/` that rebuilds the file from the official source).
 - scikit-learn must only load in the first chapter that uses it.
 - Fonts are hosted in `fonts/` (SIL Open Font License): nothing is requested from Google.
 
@@ -55,11 +55,12 @@ This repository is meant to be **public** on GitHub (`learning-how-machine-learn
 - Challenge: step 1 with 20 days, within 5% of the best hidden error; step 2 with 150 days and degree 15, within 15%. Values checked with NumPy on the page's random draws (noise 8): best degree 7 with 20 days (86.3); degree 15 with 150 days gives 65.8 for a best of 60.2.
 
 ## How the code works (chapter 3)
-- The messages: `MSG`, 300 messages `[money words per 100, capitals %, 1 if spam]`, drawn with `rnd` right after `U` and `Z` (so the page must not call `rnd` before). 0 to 199 are the old messages (learning), 200 to 299 the new ones (counting mistakes). Python receives the same list (`_msg`) through `old_messages` and `new_messages`: the data are never drawn twice.
-- Learning: gradient descent on the log loss, written in NumPy (`learning_rate = 0.5`, not a slider). The page copy is `learn`. scikit-learn is only shown, in "The short way", never loaded.
-- The reader's code must define `threshold`, `new_words`, `new_capitals`, `new_spam` and `spam_probability(w, c)` (a function). `_run` evaluates it on the new messages and on a 57 × 41 grid of clues; the page draws the boundary from that grid (marching squares), so it stays right even if the reader changes the model.
-- Mistakes are always counted by the page (`count`), from the probabilities and the threshold.
-- Challenge: step 1, no real message lost; step 2, among the thresholds 0.05 to 0.95 that lose none, the fewest spams in the inbox. Only with at least 100 steps. Values (300 steps): 4 lost and 7 in the inbox at 0.5; 0 lost and 11 in the inbox at 0.8, the answer.
+- Real data: Spambase (UCI, CC BY 4.0, credited on the page and in its footer). `data/spambase.json` is built by `tools/make_spambase.py` from the official files: rows shuffled once (NumPy, seed 2027), values unchanged. Rows 0 to 999 are the new e-mails (counting mistakes), 1000 to 4600 the old ones (learning). Columns 51 and 55 are the two clues ("!" and the longest run of capitals), 57 is the answer.
+- The page loads the JSON with `fetch`, then sends the same rows to Python (`_rows`) through `old_messages(n_clues)` and `new_messages(n_clues)`: the data are never read twice.
+- Settings: `threshold` (0.01 to 0.99), `n_steps`, `n_clues` (2 or 57). Clues are squashed with log10(1 + c), then rescaled. Learning: gradient descent on the log loss in NumPy (`learning_rate = 0.5`, not a slider); the page copy is `learn`. scikit-learn is only shown, in "The short way", never loaded.
+- The reader's code must define `threshold`, `new_clues`, `new_spam` and `spam_probability(c)` (a function of a table of clues). With 2 clues, `_run` also evaluates it on a 57 × 41 grid of the map (squashed axes), and the page draws the boundary from it (marching squares). With 57 clues there is no map.
+- Mistakes are always counted by the page (`count`). The limits section uses its own two-clue page model (`R2`).
+- Challenge: lose at most 6 of the 621 real messages (`CAREFUL`) and catch the most spams among thresholds 0.01 to 0.99; step 1 with 2 clues (answer 0.86, 31% caught), step 2 with 57 (0.99, 45%). At 0.5 with 2 clues: 68 lost, 119 spams in the inbox.
 
 ## Test
 Playwright runs in a virtual environment of the project:
@@ -73,7 +74,7 @@ The tests check every page: the cover, chapters 1 to 3 with the real Python (the
 
 ## Publish
 Address: https://apbacalhau.com/learning-how-machine-learns/ (neighbouring repository `../apbacalhau-site`, read its README). A `git push` on `main` of that repository publishes automatically on Hostinger.
-1. Run `.venv/bin/python tools/publish.py`: it brings the pages in line with `CH` (`tools/chapters.py`), runs the tests, then copies exactly the published files (HTML pages, `common.css`, `common.js`, `fonts/`) into `../apbacalhau-site/learning-how-machine-learns/`, and removes files that no longer exist here. `--dry-run` only shows what would change. Never edit the copy in the site by hand.
+1. Run `.venv/bin/python tools/publish.py`: it brings the pages in line with `CH` (`tools/chapters.py`), runs the tests, then copies exactly the published files (HTML pages, `common.css`, `common.js`, `fonts/`, `data/`) into `../apbacalhau-site/learning-how-machine-learns/`, and removes files that no longer exist here. `--dry-run` only shows what would change. Never edit the copy in the site by hand.
 2. The guide's card on the site (`index.html`, `en/index.html`): its note on the number of chapters is written by `tools/chapters.py`; change the rest of the card by hand.
 3. Python comes from jsDelivr: the site's legal notice says so, in the project's paragraph. If the guide loads anything else from outside, complete that paragraph, in French and in English.
 4. Ask Anna Paula before every `git push`.

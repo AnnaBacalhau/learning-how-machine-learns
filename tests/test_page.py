@@ -225,41 +225,44 @@ def test_logistic_regression(browser, base):
     text = lambda i: page.inner_text("#" + i)
     page.wait_for_function(
         "/come from|could not/.test(document.getElementById('state').textContent)", timeout=120000)
-    check("chapter 3: Python starts", "come from" in text("state"))
+    check("chapter 3: the e-mails load and Python starts", "come from" in text("state"))
+    check("chapter 3: the data table shows real e-mails", page.locator("#rows tr").count() == 6)
     page.wait_for_function("!document.getElementById('out').hidden")
-    # Threshold 0.5, 300 steps: values computed beforehand with NumPy on the same simulated messages.
-    check("chapter 3: first Python result (4 lost, 7 in the inbox)",
-          "spam folder: 4" in text("out") and "inbox: 7" in text("out"))
+    # Threshold 0.5, 300 steps, 2 clues: values computed beforehand with NumPy on data/spambase.json.
+    check("chapter 3: first Python result (68 lost, 119 in the inbox)",
+          "spam folder: 68 of 621" in text("out") and "inbox: 119 of 379" in text("out"))
 
-    def settings(threshold, steps):
-        page.evaluate("""([t, n]) => {
-          for (const [key, v] of [['threshold', t], ['steps', n]]) {
+    def settings(threshold, steps, clues):
+        page.evaluate("""([t, n, c]) => {
+          for (const [key, v] of [['threshold', t], ['steps', n], ['clues', c]]) {
             const s = document.querySelector(`#experiment [data-ctl=${key}] input`);
-            s.value = v; s.dispatchEvent(new Event('input')) } }""", [threshold, steps])
+            s.value = v; s.dispatchEvent(new Event('input')) } }""", [threshold, steps, clues])
         before = text("cm")
-        page.wait_for_timeout(1200)
-        check(f"chapter 3: the page and Python agree (threshold {threshold}, {steps} steps)", before == text("cm"))
+        page.wait_for_timeout(2000)
+        check(f"chapter 3: the page and Python agree (threshold {threshold}, {steps} steps, {clues} clues)", before == text("cm"))
 
-    settings(0.05, 300)
+    settings(0.05, 300, 2)
     check("chapter 3: a low threshold is strict", "strict" in text("say"))
-    settings(0.5, 0)
+    settings(0.5, 0, 2)
     check("chapter 3: with no step, every probability is 0.5", "learned nothing" in text("say"))
-    check("chapter 3: the challenge needs a trained filter", page.get_attribute("#g1", "class") != "ok")
-    settings(0.9, 300)
-    check("chapter 3: challenge step 1", page.get_attribute("#g1", "class") == "ok")
-    check("chapter 3: 0.9 is not the best threshold", page.get_attribute("#g2", "class") != "ok")
-    settings(0.8, 300)
-    check("chapter 3: challenge step 2", page.get_attribute("#g2", "class") == "ok")
-    check("chapter 3: challenge solved, with its price", "You did it" in text("won") and "4 more spams" in text("won"))
-    settings(0.5, 1000)
+    settings(0.9, 300, 2)
+    check("chapter 3: 0.9 is careful but not the best", page.get_attribute("#g1", "class") != "ok" and "careful" in text("say"))
+    settings(0.86, 300, 2)
+    check("chapter 3: challenge step 1 (0.86, 2 clues)", page.get_attribute("#g1", "class") == "ok")
+    settings(0.5, 300, 57)
+    check("chapter 3: with 57 clues, no map but a note", page.is_hidden("#mapbox") and page.is_visible("#nomap"))
+    check("chapter 3: 57 clues lose fewer real messages (29)", "29" in page.inner_text("#c01"))
+    settings(0.99, 300, 57)
+    check("chapter 3: challenge step 2 (0.99, 57 clues)", page.get_attribute("#g2", "class") == "ok")
+    check("chapter 3: challenge solved", "You did it" in text("won") and "31%" in text("won") and "45%" in text("won"))
 
     page.click("#calmSpam")
     check("chapter 3: a careful spammer reaches the inbox", text("askSay").startswith("Inbox"))
 
-    page.fill("#code", page.input_value("#code").replace("np.column_stack", "np.colum_stack", 1))
+    page.fill("#code", page.input_value("#code").replace("np.log10", "np.logten", 1))
     page.click("#run")
     page.wait_for_function("document.getElementById('out').className === 'bad'")
-    check("chapter 3: a Python error is explained", "colum_stack" in text("out"))
+    check("chapter 3: a Python error is explained", "logten" in text("out"))
 
     page.fill("#code", "while True:\n    pass\n")
     page.click("#run")
@@ -267,8 +270,8 @@ def test_logistic_regression(browser, base):
     check("chapter 3: an endless loop is stopped after 10 seconds", True)
     page.wait_for_function("/ready again/.test(document.getElementById('state').textContent)", timeout=120000)
     page.click("#reset")
-    page.wait_for_timeout(1500)
-    check("chapter 3: Reset brings the first result back", "A compromise: 4 real messages lost, 7 spams" in text("say"))
+    page.wait_for_timeout(2000)
+    check("chapter 3: Reset brings the first result back", "68 real messages lost, 119 spams" in text("say"))
 
     current = page.locator("#menulist a[aria-current=page]")
     check("chapter 3: the menu marks this chapter", current.count() == 1 and current.get_attribute("href") == "logistic-regression.html")
