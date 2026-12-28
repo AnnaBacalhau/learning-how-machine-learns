@@ -27,7 +27,7 @@ CHAPTERS = [
     ("t-sne", "t-SNE"),
     ("neural-network", "A small neural network"),
 ]
-READY = {"linear-regression", "polynomial-regression"}
+READY = {"linear-regression", "polynomial-regression", "logistic-regression"}
 PAGES = [""] + [slug + ".html" for slug, _ in CHAPTERS]
 
 
@@ -99,7 +99,7 @@ def test_cover(browser, base):
     hrefs = [cards.nth(i).get_attribute("href") for i in range(cards.count())]
     check("cover: cards in the right order", hrefs == [slug + ".html" for slug, _ in CHAPTERS])
     soon = page.locator(".chapters .soon").count()
-    check("cover: 7 chapters marked 'Coming soon'", soon == len(CHAPTERS) - len(READY))
+    check("cover: the other chapters marked 'Coming soon'", soon == len(CHAPTERS) - len(READY))
     check("cover: the animation is drawn", page.locator("#heroviz circle").count() > 0)
     check("cover: a link starts chapter 1", page.locator("a.btn.main[href='linear-regression.html']").count() == 1)
     common_checks(page, base, errors, "cover")
@@ -215,6 +215,66 @@ def test_polynomial_regression(browser, base):
     page.close()
 
 
+def test_logistic_regression(browser, base):
+    page = browser.new_page(viewport={"width": 1280, "height": 850})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    url = base + "logistic-regression.html"
+    page.goto(url)
+    text = lambda i: page.inner_text("#" + i)
+    page.wait_for_function(
+        "/come from|could not/.test(document.getElementById('state').textContent)", timeout=120000)
+    check("chapter 3: Python starts", "come from" in text("state"))
+    page.wait_for_function("!document.getElementById('out').hidden")
+    # Threshold 0.5, 300 steps: values computed beforehand with NumPy on the same simulated messages.
+    check("chapter 3: first Python result (4 lost, 7 in the inbox)",
+          "spam folder: 4" in text("out") and "inbox: 7" in text("out"))
+
+    def settings(threshold, steps):
+        page.evaluate("""([t, n]) => {
+          for (const [key, v] of [['threshold', t], ['steps', n]]) {
+            const s = document.querySelector(`#experiment [data-ctl=${key}] input`);
+            s.value = v; s.dispatchEvent(new Event('input')) } }""", [threshold, steps])
+        before = text("cm")
+        page.wait_for_timeout(1200)
+        check(f"chapter 3: the page and Python agree (threshold {threshold}, {steps} steps)", before == text("cm"))
+
+    settings(0.05, 300)
+    check("chapter 3: a low threshold is strict", "strict" in text("say"))
+    settings(0.5, 0)
+    check("chapter 3: with no step, every probability is 0.5", "learned nothing" in text("say"))
+    check("chapter 3: the challenge needs a trained filter", page.get_attribute("#g1", "class") != "ok")
+    settings(0.9, 300)
+    check("chapter 3: challenge step 1", page.get_attribute("#g1", "class") == "ok")
+    check("chapter 3: 0.9 is not the best threshold", page.get_attribute("#g2", "class") != "ok")
+    settings(0.8, 300)
+    check("chapter 3: challenge step 2", page.get_attribute("#g2", "class") == "ok")
+    check("chapter 3: challenge solved, with its price", "You did it" in text("won") and "4 more spams" in text("won"))
+    settings(0.5, 1000)
+
+    page.click("#calmSpam")
+    check("chapter 3: a careful spammer reaches the inbox", text("askSay").startswith("Inbox"))
+
+    page.fill("#code", page.input_value("#code").replace("np.column_stack", "np.colum_stack", 1))
+    page.click("#run")
+    page.wait_for_function("document.getElementById('out').className === 'bad'")
+    check("chapter 3: a Python error is explained", "colum_stack" in text("out"))
+
+    page.fill("#code", "while True:\n    pass\n")
+    page.click("#run")
+    page.wait_for_function("/Stopped after 10 seconds/.test(document.getElementById('out').textContent)", timeout=20000)
+    check("chapter 3: an endless loop is stopped after 10 seconds", True)
+    page.wait_for_function("/ready again/.test(document.getElementById('state').textContent)", timeout=120000)
+    page.click("#reset")
+    page.wait_for_timeout(1500)
+    check("chapter 3: Reset brings the first result back", "A compromise: 4 real messages lost, 7 spams" in text("say"))
+
+    current = page.locator("#menulist a[aria-current=page]")
+    check("chapter 3: the menu marks this chapter", current.count() == 1 and current.get_attribute("href") == "logistic-regression.html")
+    common_checks(page, url, errors, "chapter 3")
+    page.close()
+
+
 def test_chapter_list_matches():
     """The list of chapters in common.js and in this file must stay the same."""
     js = (ROOT / "common.js").read_text(encoding="utf-8")
@@ -232,6 +292,7 @@ def main():
         test_cover(browser, base)
         test_linear_regression(browser, base)
         test_polynomial_regression(browser, base)
+        test_logistic_regression(browser, base)
         for i, (slug, title) in enumerate(CHAPTERS):
             if slug not in READY:
                 test_soon(browser, base, i, slug, title)

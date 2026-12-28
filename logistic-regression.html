@@ -3,41 +3,176 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Logistic regression (coming soon) · Learning how machine learns</title>
-<meta name="description" content="Chapter 3 of an interactive beginner's guide to machine learning: logistic regression. Coming soon.">
-<meta property="og:title" content="Logistic regression (coming soon) · Learning how machine learns">
-<meta property="og:description" content="Chapter 3 of an interactive beginner's guide to machine learning: logistic regression. Coming soon.">
+<title>Logistic regression · Learning how machine learns</title>
+<meta name="description" content="Chapter 3 of an interactive beginner's guide to machine learning. A spam filter learns to give each message a probability. Move the threshold or edit real Python, and count the two kinds of mistake.">
+<meta property="og:title" content="Logistic regression · Learning how machine learns">
+<meta property="og:description" content="Chapter 3 of an interactive beginner's guide to machine learning. A spam filter learns to give each message a probability. Move the threshold or edit real Python, and count the two kinds of mistake.">
 <meta property="og:url" content="https://apbacalhau.com/learning-how-machine-learns/logistic-regression.html">
 <link rel="canonical" href="https://apbacalhau.com/learning-how-machine-learns/logistic-regression.html">
 <link rel="stylesheet" href="common.css">
+<style>
+#map,#far{height:clamp(280px,34vw,380px)}#strip{height:170px;cursor:pointer;touch-action:pan-y}#sshape{height:190px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--soft);font-size:14px;margin:6px 0 0}.key span{display:inline-flex;align-items:center;gap:6px}
+.dot,.dia,.ring,.zone{display:inline-block;width:.8em;height:.8em}.dot{background:var(--data);border-radius:50%}.dia{background:var(--data);transform:rotate(45deg) scale(.85)}
+.ring{border:2px solid var(--err);border-radius:50%}.zone{background:var(--line)}
+#cm td,#cm th{text-align:center}#cm th:first-child,#cm td:first-child{text-align:left}#cm td.bad{color:var(--err);font-weight:700}
+#cm td b{display:block;font:800 25px/1.15 "Schibsted Grotesk",Arial,sans-serif;font-variant-numeric:tabular-nums}#cm td small{font-size:13px;color:var(--soft)}
+.short{margin-top:24px;border-top:1px solid var(--line)}.short pre{margin:0 0 14px;padding:14px 16px;background:var(--bg);border-radius:8px;font-size:15px;overflow-x:auto}
+</style>
 </head>
 <body data-chapter="logistic-regression">
 
 <nav class="bar" aria-label="Guide"><div class="in">
   <a class="brand" href="./" title="All chapters">← <span>Learning how machine learns</span></a>
   <details class="menu" id="menu"><summary>Chapters</summary><ol id="menulist"></ol></details>
+  <div class="scroll"><a href="#method">The method</a><a href="#problem">The problem</a><a href="#data">The data</a><a href="#experiment">The code</a><a href="#limits">The limits</a><a href="#challenge">The challenge</a></div>
 </div></nav>
 
 <header class="band sun"><div class="in">
-  <p class="kicker">Chapter 3 of 8 · <span class="soon">Coming soon</span></p>
+  <p class="kicker">Chapter 3 of 8</p>
   <h1>Logistic regression</h1>
-  <p class="lead">Is this message spam? A yes-or-no question, answered with a probability.</p>
+  <p class="lead">Is this message spam? A yes-or-no question, answered with a probability. Then someone has to decide where to draw the line.</p>
 </div></header>
 
 <main>
-<section class="band"><div class="in">
+<section class="band" id="method"><div class="in">
+  <h2>The method: from a score to a probability</h2>
   <div class="two">
     <div>
-      <h2>What this chapter will be about</h2>
-      <p>Some questions have a yes-or-no answer. Is this message spam? Logistic regression turns a score into a probability between 0 and 1.</p>
-      <p>Then someone has to decide where to draw the line: from what probability do we send a message to the spam folder?</p>
+      <p>The first two chapters predicted a number. Here the answer is <b>yes or no</b>: spam, or a real message. This is called <b>classification</b>.</p>
+      <p>Logistic regression starts like chapter 1: it adds up the clues, each multiplied by a weight, to get a <b>score</b>. Then an S-shaped curve squeezes that score into a <b>probability</b> between 0 and 1. A very negative score gives almost 0, a very positive one almost 1.</p>
+      <svg id="sshape" role="img" aria-label="The S-shaped curve: on the left, scores below zero give probabilities near 0; on the right, scores above zero give probabilities near 1. A score of 0 gives 0.5."></svg>
+      <p>Last step: a <b>threshold</b>. Above it, the message goes to the spam folder. The machine learns the weights; the threshold is a choice that people make.</p>
+      <ul class="role">
+        <li><span class="k-data">Blue is the data</span>, <span class="k-model">the solid line is the model</span>, <span class="k-err">magenta is the error</span>.</li>
+        <li>New in this chapter: <span class="dot" aria-hidden="true"></span> a round dot is a real message, <span class="dia" aria-hidden="true"></span> a diamond is a spam.</li>
+      </ul>
     </div>
     <div>
-      <h3>The new idea</h3>
-      <p>Classification, decision boundaries, and the price of each kind of mistake.</p>
-      <h3>While you wait</h3>
-      <p>This chapter is being written. Chapter 1 is ready, and it introduces the ideas that every other chapter builds on.</p>
-      <p class="links"><a class="btn main" href="linear-regression.html">Start with chapter 1</a><a class="btn" href="./">All chapters</a></p>
+      <h3>Where it is used</h3>
+      <ul class="uses">
+        <li><b>Medicine</b>Estimating the risk of a disease from a few test results.</li>
+        <li><b>Banking</b>The probability that a loan will not be repaid, or that a card payment is a fraud.</li>
+        <li><b>Business</b>Will this customer cancel their subscription next month?</li>
+        <li><b>Machine learning itself</b>The first model to try on any yes-or-no problem. The last layer of many neural networks does exactly this.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band sun" id="problem"><div class="in">
+  <h2>Is this message spam?</h2>
+  <div class="two">
+    <p>A mail server receives thousands of messages a day. Nobody can read them all, and many are spam: unwanted advertising, or tricks to steal money.</p>
+    <p>People have already sorted some old messages by hand. <b>Can a machine learn from them to give each new message a probability of being spam? And from what probability should a message leave the inbox?</b></p>
+  </div>
+</div></section>
+
+<section class="band" id="data"><div class="in">
+  <h2>The data: two clues per message</h2>
+  <div class="two">
+    <div>
+      <p>Each row is one message, with two clues. <b>Money words</b>: how many words like “free”, “win” or “prize” it contains, per 100 words. <b>Capitals</b>: the share of its letters written in CAPITALS. The <b>answer</b> is what a person decided: spam or not.</p>
+      <p>These data are <b>simulated</b>. On average, our spams have 5 money words per 100 and 20% capitals; real messages have 2 and 8%. Each message varies at random around those values, so some real messages look like spam, and the other way round.</p>
+      <p>The machine learns from <b>200 old messages</b>. Then <b>100 new messages</b> arrive. It has never seen them; we know their answers, so we can count its mistakes, as with the hidden days of chapter 2.</p>
+    </div>
+    <div><table><thead><tr><th>Message</th><th>Money words (per 100)</th><th>Capitals (%)</th><th>Answer</th></tr></thead><tbody id="rows"></tbody></table>
+    <p style="color:var(--soft);font-size:15px;margin-top:10px">The first six old messages.</p></div>
+  </div>
+</div></section>
+
+<section class="band tint" id="experiment"><div class="in">
+  <h2>The code: learn, then choose the threshold</h2>
+  <p>There is no formula that gives the best weights directly here, so the machine takes small steps, as in chapter 1. Each step makes its probabilities a little closer to the answers in the old messages.</p>
+  <p>Then you choose the threshold, and count the mistakes on the 100 new messages. There are two kinds: a <b>real message lost</b> in the spam folder, and a <b>spam left in the inbox</b>.</p>
+
+  <fieldset class="guess"><legend>If we raise the threshold from 0.5 to 0.9, what happens to the two kinds of mistake?</legend>
+    <div class="opts" id="opts"><button data-g="0">Both go down</button><button data-g="1">Fewer real messages are lost, more spam gets through</button><button data-g="2">Nothing changes</button></div>
+    <p class="reply" id="reply" aria-live="polite">Choose an answer, then test it.</p>
+  </fieldset>
+
+  <div class="lab">
+    <div>
+      <div data-ctl="threshold"></div><div data-ctl="steps"></div>
+      <div class="btns"><button id="reset">Reset</button></div>
+    </div>
+    <div class="charts">
+      <table id="cm" aria-label="The 100 new messages: what they really are, and where the filter sends them">
+        <thead><tr><th>100 new messages</th><th>Sent to the inbox</th><th>Sent to the spam folder</th></tr></thead>
+        <tbody><tr><th scope="row">Real messages</th><td id="c00"></td><td id="c01" class="bad"></td></tr><tr><th scope="row">Spams</th><td id="c10" class="bad"></td><td id="c11"></td></tr></tbody>
+      </table>
+      <div><h3 id="striph">The probability given to each new message</h3><svg id="strip" role="img" aria-labelledby="striph"></svg>
+        <p style="color:var(--soft);font-size:14px;margin:6px 0 0">Right of the line: the spam folder. Click the chart to move the threshold.</p></div>
+      <div><h3 id="maph">The boundary between the inbox and the spam folder</h3><svg id="map" role="img" aria-labelledby="maph"></svg>
+        <p class="key"><span><span class="dot"></span>real message</span><span><span class="dia"></span>spam</span><span><span class="zone"></span>sent to the spam folder</span><span><span class="ring"></span>a mistake</span></p></div>
+      <p class="say" id="say" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <details class="codebox" id="codebox" open><summary>The Python code behind these charts</summary>
+    <p>The sliders write into the first lines of this code. Change anything you like, then press Run. A mistake cannot break the page: Reset brings everything back.</p>
+    <p class="state" id="state" role="status">Python has not started yet.</p>
+    <label for="code" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Python code</label>
+    <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" style="height:68em"></textarea>
+    <div class="btns" style="margin-top:14px"><button class="main" id="run" disabled>Run</button><button id="copy">Copy the code</button></div>
+    <pre id="out" aria-live="polite" hidden></pre>
+  </details>
+
+  <details class="short"><summary>The short way: scikit-learn</summary>
+    <p>In real projects, nobody writes these steps by hand. The library <b>scikit-learn</b> does all of the learning in one line:</p>
+    <pre><code>from sklearn.linear_model import LogisticRegression
+
+model = LogisticRegression().fit(np.column_stack([words, capitals]), is_spam)
+p = model.predict_proba(np.column_stack([new_words, new_capitals]))[:, 1]</code></pre>
+    <p>It uses a faster method to choose the size of its steps, and stops on its own when they no longer change anything. By default it also adds a small penalty that keeps the weights from growing too large, so its probabilities differ slightly from ours. This page does not run it: scikit-learn is a large extra download. Writing the steps ourselves shows what that one line does.</p>
+  </details>
+
+  <details class="math"><summary>The math</summary>
+    <p>With <i>x</i><sub>1</sub> and <i>x</i><sub>2</sub> the two clues, each rescaled to mean 0 and spread 1, the score and the probability are:</p>
+    <p class="eq">z = w<sub>1</sub> x<sub>1</sub> + w<sub>2</sub> x<sub>2</sub> + b &nbsp;&nbsp;&nbsp; p = σ(z) = 1 / (1 + e<sup>−z</sup>)</p>
+    <p>The error to reduce is no longer a squared gap. With <i>y</i> = 1 for a spam and 0 for a real message, it is the <b>log loss</b>:</p>
+    <p class="eq">L = −(1/n) Σ [ y<sub>i</sub> log p<sub>i</sub> + (1 − y<sub>i</sub>) log(1 − p<sub>i</sub>) ]</p>
+    <p>A confident wrong answer costs a lot: saying 0.01 for a spam adds −log(0.01) ≈ 4.6, while saying 0.6 adds only 0.5. The slope of <i>L</i> turns out to be very simple, which is the line <code>gap = p - is_spam</code> in the code:</p>
+    <p class="eq">∂L/∂w<sub>j</sub> = (1/n) Σ (p<sub>i</sub> − y<sub>i</sub>) x<sub>ij</sub> &nbsp;&nbsp;&nbsp; ∂L/∂b = (1/n) Σ (p<sub>i</sub> − y<sub>i</sub>)</p>
+    <p>A threshold <i>t</i> sends a message to the spam folder when <i>p</i> ≥ <i>t</i>, that is when <i>z</i> ≥ log(<i>t</i> / (1 − <i>t</i>)). That is the equation of a straight line in the plane of the two clues: the boundary is always straight, and moving the threshold slides it without turning it.</p>
+  </details>
+</div></section>
+
+<section class="band" id="limits"><div class="in">
+  <h2>The limits: the filter only knows its two clues</h2>
+  <div class="two">
+    <div class="ask">
+      <p>Write your own message: choose its clues, and see what the filter you trained above decides.</p>
+      <div class="ctl"><label for="askW">Money words per 100 <output id="askWo"></output></label><input type="range" id="askW" min="0" max="14" step="0.5" value="9"></div>
+      <div class="ctl"><label for="askC">Capitals (%) <output id="askCo"></output></label><input type="range" id="askC" min="0" max="60" step="1" value="35"></div>
+      <p>Probability of spam <b class="big" id="askP"></b></p>
+      <p id="askSay" aria-live="polite"></p>
+      <p><button id="calmSpam">Write like a careful spammer</button></p>
+    </div>
+    <div><h3 id="farh">Your message, among the new ones</h3><svg id="far" role="img" aria-labelledby="farh"></svg></div>
+  </div>
+  <div class="two" style="margin-top:36px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));row-gap:12px">
+    <div><h3>Spammers adapt</h3><p>Once they know which clues give them away, they write calmly, with no capitals and no “free”. The filter must be trained again, with new clues and new examples.</p></div>
+    <div><h3>The boundary is straight</h3><p>If spam came in two separate groups, one straight line could not fence both off. Chapter 4 learns boundaries made of several pieces.</p></div>
+    <div><h3>The exam must stay secret</h3><p>If you choose the threshold by looking at these 100 new messages, you tune it to them. Check it again on messages that arrive next week.</p></div>
+    <div><h3>A probability depends on the mix</h3><p>Almost half of the old messages were spam. If spam becomes rare, the same score should mean a lower probability, and the threshold has to be chosen again.</p></div>
+  </div>
+</div></section>
+
+<section class="band sun" id="challenge"><div class="in">
+  <h2>The challenge: lose no real message</h2>
+  <div class="two">
+    <div>
+      <p>A spam in the inbox is annoying. A real message lost in the spam folder can be serious: a job offer, a message from a doctor.</p>
+      <p><b>Step 1.</b> Choose a threshold that loses no real message among the 100 new ones.</p>
+      <p><b>Step 2.</b> Among those thresholds, find the one that leaves the least spam in the inbox.</p>
+      <div data-ctl="threshold"></div>
+    </div>
+    <div>
+      <ul class="goal"><li id="g1"><span>Step 1: no real message lost</span><b></b></li><li id="g2"><span>Step 2: as little spam as possible</span><b></b></li></ul>
+      <p id="won" aria-live="polite"></p>
+      <details><summary>Give me a hint</summary><p>Raise the threshold slowly, and watch the round dots on the right of the line in the probability chart. The smallest threshold that leaves none there is the answer.</p></details>
+      <details><summary>Going further</summary><p>Set the steps to 0, then 10, then 1000. The boundary turns and settles; after a few hundred steps it barely moves. In the code, try to give the machine a third clue, such as the number of links.</p></details>
     </div>
   </div>
 </div></section>
@@ -56,7 +191,246 @@
   <p><b>Learning how machine learns</b>, by Anna Paula Bacalhau. <a href="https://apbacalhau.com">apbacalhau.com</a> · <a href="https://github.com/AnnaBacalhau/learning-how-machine-learns">Source code</a></p>
   <p style="font-size:15px;margin:0">Text: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, reuse it with credit. Code: <a href="https://opensource.org/license/mit">MIT licence</a>. Python runs in your browser with Pyodide, loaded from jsDelivr; nothing you type is sent anywhere. <a href="https://apbacalhau.com/en/legal-notice.html">Legal notice</a>.</p>
 </div></footer>
+<div class="tip" id="tip" hidden></div>
 
 <script src="common.js"></script>
+<script>
+{
+/* Shared from common.js: rnd (seeded), mean, lin, seg, nice, tip, linkSettings, startPython. */
+
+/* ---------- the simulated messages: drawn after U and Z, the same on every visit ----------
+   Each message: [money words per 100, capitals in %, 1 if spam]. 0..199 are the old messages, 200..299 the new ones.
+   Python receives this list (old_messages, new_messages in BOOT), so both sides use exactly the same messages. */
+const N=()=>Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(2*Math.PI*rnd());
+const MSG=[];for(let i=0;i<300;i++){const s=rnd()<.4,w=s?5+2.2*N():2+1.4*N(),c=s?20+9*N():8+5*N();MSG.push([Math.round(Math.max(0,w)*10)/10,Math.round(Math.min(60,Math.max(0,c))),s?1:0])}
+const OLD=MSG.slice(0,200),NEW=MSG.slice(200);
+const sig=z=>1/(1+Math.exp(-z)),LR=0.5;
+/* The probability on a grid of clues (money words 0 to 14, capitals 0 to 60), to draw the boundary. */
+const GW=Array.from({length:57},(_,i)=>i*.25),GC=Array.from({length:41},(_,j)=>j*1.5);
+
+/* ---------- settings, linked to the code ---------- */
+const DEF={threshold:.5,steps:300};const P={...DEF};
+const CTL={threshold:['Threshold','threshold',.05,.95,.05,'From what probability a message goes to the spam folder'],steps:['Number of steps','n_steps',0,1000,10,'How long the machine learns']};
+const fmt=(k,v)=>k==='threshold'?(+v).toFixed(2):String(v);
+const template=p=>`import numpy as np
+
+# --- Settings (linked to the sliders) ---
+threshold = ${fmt('threshold',p.threshold)}
+n_steps = ${p.steps}
+
+# --- Data: two clues per message, and the answer (1 = spam, 0 = real) ---
+words, capitals, is_spam = old_messages()           # 200 messages, sorted by people
+new_words, new_capitals, new_spam = new_messages()  # 100 new ones, never seen
+
+# --- Rescale each clue to mean 0 and spread 1, as in chapter 1 ---
+centre = np.array([words.mean(), capitals.mean()])
+spread = np.array([words.std(), capitals.std()])
+def rescale(w, c):
+    return (np.column_stack([w, c]) - centre) / spread
+
+def probability(score):
+    return 1 / (1 + np.exp(-score))  # the S-shaped curve: from 0 to 1
+
+# --- Learn the weights, with small steps ---
+x = rescale(words, capitals)
+weights = np.zeros(2)
+bias = 0.0
+learning_rate = 0.5
+for step in range(n_steps):
+    p = probability(x @ weights + bias)  # x @ weights: w1 * words + w2 * capitals
+    gap = p - is_spam                    # how far each probability is from the answer
+    weights -= learning_rate * x.T @ gap / len(gap)
+    bias -= learning_rate * gap.mean()
+
+def spam_probability(w, c):
+    return probability(rescale(w, c) @ weights + bias)
+
+# --- Decide, then count the two kinds of mistake on the new messages ---
+to_spam = spam_probability(new_words, new_capitals) >= threshold
+lost = np.sum(to_spam & (new_spam == 0))     # real messages in the spam folder
+missed = np.sum(~to_spam & (new_spam == 1))  # spams left in the inbox
+print("Real messages lost in the spam folder:", lost)
+print("Spams left in the inbox:", missed)
+`;
+const code=$('code');code.value=template(P);
+const {setIn,readIn,isPlain,sync}=linkSettings({CTL,P,code,template,fmt,onInput:()=>compute()}); // common.js
+
+/* ---------- the page's own copy of the calculation (must match the Python code above) ---------- */
+const centre=[0,1].map(j=>mean(OLD.map(m=>m[j]))),spread=[0,1].map(j=>Math.sqrt(mean(OLD.map(m=>(m[j]-centre[j])**2))));
+const X=OLD.map(m=>[(m[0]-centre[0])/spread[0],(m[1]-centre[1])/spread[1]]),Y=OLD.map(m=>m[2]);
+function learn(steps){let w0=0,w1=0,b=0;const n=X.length;
+ for(let k=0;k<steps;k++){let g0=0,g1=0,gb=0;for(let i=0;i<n;i++){const e=sig(X[i][0]*w0+X[i][1]*w1+b)-Y[i];g0+=X[i][0]*e;g1+=X[i][1]*e;gb+=e}w0-=LR*g0/n;w1-=LR*g1/n;b-=LR*(gb/n)}
+ return(w,c)=>sig((w-centre[0])/spread[0]*w0+(c-centre[1])/spread[1]*w1+b)}
+function model(p){const f=learn(p.steps);
+ return{w:NEW.map(m=>m[0]),c:NEW.map(m=>m[1]),s:NEW.map(m=>m[2]),p:NEW.map(m=>f(m[0],m[1])),grid:GC.flatMap(c=>GW.map(w=>f(w,c))),th:p.threshold,by:'page'}}
+const legal=p=>Number.isInteger(p.steps)&&p.steps>=0&&p.steps<=5000&&p.threshold>0&&p.threshold<1;
+let R=model(P),isPlainRun=true;
+
+/* Counting mistakes at threshold t: lost = real messages sent to the spam folder, missed = spams left in the inbox. */
+const count=(r,t)=>{let a=0,lost=0,missed=0,d=0;r.p.forEach((v,i)=>{const sp=v>=t;if(r.s[i]){sp?d++:missed++}else{sp?lost++:a++}});return{a,lost,missed,d}};
+const TH=Array.from({length:19},(_,i)=>Math.round((i+1)*5)/100);
+/* The least spam left in the inbox among the thresholds (0.05, 0.10, … 0.95) that lose no real message. */
+const bestMissed=r=>{const ok=TH.map(t=>count(r,t)).filter(q=>q.lost===0);return ok.length?Math.min(...ok.map(q=>q.missed)):null};
+/* The probability anywhere on the map, read from the grid. */
+const probAt=(r,w,c)=>{const qi=Math.max(0,Math.min(55.999,w/.25)),qj=Math.max(0,Math.min(39.999,c/1.5)),i=Math.floor(qi),j=Math.floor(qj),a=qi-i,b=qj-j,G=(jj,ii)=>r.grid[jj*57+ii];
+ return(G(j,i)*(1-a)+G(j,i+1)*a)*(1-b)+(G(j+1,i)*(1-a)+G(j+1,i+1)*a)*b};
+
+/* ---------- drawing ---------- */
+const th=()=>R.th??P.threshold;
+const f2=v=>v.toFixed(2);
+/* The plane of the two clues: shaded spam folder, the boundary (where the probability equals the threshold), the messages. */
+function drawMap(svg,o={}){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const l=44,r=14,t=14,b=42,X=lin(0,14,l,W-r),Yc=lin(0,60,H-b,t),T=th(),g=R.grid,id=svg.id+'c';let s='';
+ for(const v of [0,20,40,60])s+=seg(l,Yc(v),W-r,Yc(v),'stroke="var(--line)"')+`<text x="${l-8}" y="${Yc(v)+4}" text-anchor="end">${v}</text>`;
+ for(const v of [0,2,4,6,8,10,12,14])s+=`<text x="${X(v)}" y="${H-b+20}" text-anchor="middle">${v}</text>`;
+ s+=`<text x="${W-r}" y="${H-4}" text-anchor="end">Money words per 100 words</text><text x="${l+4}" y="${t+2}">Capitals (%)</text>`;
+ s+=`<clipPath id="${id}"><rect x="${l}" y="${t}" width="${W-l-r}" height="${H-b-t}"/></clipPath><g clip-path="url(#${id})">`;
+ /* shaded cells, merged along each row */
+ const cw=X(.25)-X(0),ch=Yc(0)-Yc(1.5);
+ for(let j=0;j<40;j++){let i=0;while(i<56){const on=k=>(g[j*57+k]+g[j*57+k+1]+g[(j+1)*57+k]+g[(j+1)*57+k+1])/4>=T;if(!on(i)){i++;continue}let e=i;while(e<56&&on(e))e++;
+  s+=`<rect x="${X(i*.25).toFixed(1)}" y="${(Yc((j+1)*1.5)-.5).toFixed(1)}" width="${(cw*(e-i)+.5).toFixed(1)}" height="${(ch+1).toFixed(1)}" fill="var(--line)"/>`;i=e}}
+ /* the boundary, cell by cell (marching squares) */
+ let pth='';for(let j=0;j<40;j++)for(let i=0;i<56;i++){const v=[g[j*57+i],g[j*57+i+1],g[(j+1)*57+i+1],g[(j+1)*57+i]].map(q=>q-T),c=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]],pts=[];
+  for(let k=0;k<4;k++){const a=v[k],z=v[(k+1)%4];if((a<0)!==(z<0)){const u=a/(a-z),A=c[k],B=c[(k+1)%4];pts.push([(A[0]+(B[0]-A[0])*u)*.25,(A[1]+(B[1]-A[1])*u)*1.5])}}
+  for(let k=0;k+1<pts.length;k+=2)pth+=`M${X(pts[k][0]).toFixed(1)},${Yc(pts[k][1]).toFixed(1)}L${X(pts[k+1][0]).toFixed(1)},${Yc(pts[k+1][1]).toFixed(1)}`}
+ s+=`<path d="${pth}" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/>`;
+ R.w.forEach((w,i)=>{const x=X(w),y=Yc(R.c[i]),wrong=(R.p[i]>=T)!==!!R.s[i];
+  if(wrong)s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="none" stroke="var(--err)" stroke-width="2.5"/>`;
+  s+=R.s[i]?`<rect x="${(x-4).toFixed(1)}" y="${(y-4).toFixed(1)}" width="8" height="8" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})" fill="var(--data)" stroke="var(--bg)" stroke-width="1.2"/>`
+   :`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="var(--data)" stroke="var(--bg)" stroke-width="1.5"/>`});
+ if(o.ask){const x=X(o.ask[0]),y=Yc(o.ask[1]);s+=`<circle cx="${x}" cy="${y}" r="10" fill="var(--sun)" stroke="var(--ink)" stroke-width="3"/>`}
+ s+='</g>';svg.innerHTML=s;svg._m={X,Yc}}
+/* One row per kind of message, placed by its probability; the line is the threshold. */
+function drawStrip(){const s=$('strip'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const l=104,r=16,t=10,b=40,X=lin(0,1,l,W-r),T=th(),rows=[[0,'Real messages',H*.3],[1,'Spams',H*.64]];let h='';
+ h+=`<rect x="${X(T)}" y="${t}" width="${W-r-X(T)}" height="${H-b-t}" fill="var(--line)" opacity=".7"/>`;
+ for(const v of [0,.25,.5,.75,1])h+=seg(X(v),t,X(v),H-b,'stroke="var(--line)"')+`<text x="${X(v)}" y="${H-b+18}" text-anchor="middle">${v}</text>`;
+ h+=`<text x="${W-r}" y="${H-4}" text-anchor="end">Probability of spam</text>`;
+ for(const [k,lab,y] of rows){h+=`<text x="${l-10}" y="${y+4}" text-anchor="end" style="fill:var(--ink);font-weight:700">${lab}</text>`;
+  R.p.forEach((v,i)=>{if(R.s[i]!==k)return;const x=X(Math.max(0,Math.min(1,v))),yy=y+((i*37)%13-6)*2.4,wrong=(v>=T)!==!!k;
+   if(wrong)h+=`<circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="8" fill="none" stroke="var(--err)" stroke-width="2.5"/>`;
+   h+=k?`<rect x="${(x-3.5).toFixed(1)}" y="${(yy-3.5).toFixed(1)}" width="7" height="7" transform="rotate(45 ${x.toFixed(1)} ${yy.toFixed(1)})" fill="var(--data)" stroke="var(--bg)" stroke-width="1"/>`
+    :`<circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="4" fill="var(--data)" stroke="var(--bg)" stroke-width="1.2"/>`})}
+ h+=seg(X(T),t,X(T),H-b,'stroke="var(--ink)" stroke-width="3"')+`<text x="${Math.min(X(T)+6,W-r-80)}" y="${t+12}" style="fill:var(--ink);font-weight:700;paint-order:stroke;stroke:var(--tint);stroke-width:4px">threshold ${f2(T)}</text>`;
+ s.innerHTML=h;s._t=px=>Math.max(.05,Math.min(.95,Math.round((px-l)/(W-r-l)*20)/20))}
+function drawS(){const s=$('sshape'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const l=44,r=14,t=12,b=38,X=lin(-6,6,l,W-r),Yp=lin(0,1,H-b,t);let h='',p='';
+ for(const v of [0,.5,1])h+=seg(l,Yp(v),W-r,Yp(v),'stroke="var(--line)"')+`<text x="${l-8}" y="${Yp(v)+4}" text-anchor="end">${v}</text>`;
+ for(const v of [-6,-3,0,3,6])h+=`<text x="${X(v)}" y="${H-b+18}" text-anchor="middle">${String(v).replace('-','−')}</text>`;
+ for(let k=0;k<=120;k++){const z=-6+k/10;p+=X(z).toFixed(1)+','+Yp(sig(z)).toFixed(1)+' '}
+ h+=`<polyline fill="none" points="${p}" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/><text x="${W-r}" y="${H-4}" text-anchor="end">Score</text><text x="${l+4}" y="${t+2}">Probability</text>`;
+ s.innerHTML=h}
+function words(){const T=th(),q=count(R,T),best=bestMissed(R);let s='';
+ [['c00',q.a,'right'],['c01',q.lost,'lost'],['c10',q.missed,'got through'],['c11',q.d,'caught']].forEach(([i,v,w])=>$(i).innerHTML=`<b>${v}</b><small>${w}</small>`);
+ if(P.steps===0&&isPlainRun)s=`With no step, the machine has learned nothing: every message gets a probability of 0.5, so ${T<=.5?'all of them go to the spam folder':'all of them stay in the inbox'}. `;
+ else if(q.lost===0)s=`A careful filter. No real message is lost, and ${q.missed} spam${q.missed===1?'':'s'} reach the inbox.`+(best!==null&&q.missed>best?' You could catch more spam and still lose none.':'');
+ else if(q.missed<=2)s=`A strict filter. It catches almost every spam, but ${q.lost} real message${q.lost===1?'':'s'} end${q.lost===1?'s':''} up in the spam folder, where nobody will read ${q.lost===1?'it':'them'}.`;
+ else s=`A compromise: ${q.lost} real message${q.lost===1?'':'s'} lost, ${q.missed} spam${q.missed===1?'':'s'} in the inbox. Which mistake costs you more?`;
+ $('say').textContent=s+(isPlainRun?'':' You are looking at your own version of the code.');
+ challenge(q,best)}
+let done1=false,done2=false;
+function challenge(q,best){const trained=P.steps>=100||!isPlainRun;
+ if(trained&&q.lost===0)done1=true;if(trained&&q.lost===0&&best!==null&&q.missed<=best)done2=true;
+ $('g1').className=done1?'ok':'';$('g2').className=done2?'ok':'';
+ $('g1').lastChild.textContent=done1?'done':!trained?'train it first':q.lost+' lost';
+ $('g2').lastChild.textContent=done2?'done':!trained?'train it first':q.lost?'step 1 first':q.missed+' in the inbox';
+ const at5=count(R,.5).missed;
+ $('won').innerHTML=done1&&done2?`<b>You did it.</b> No real message is lost${best>at5?`, and the price is ${best-at5} more spam${best-at5===1?'':'s'} in the inbox than with 0.5`:''}. The best threshold depends on what each mistake costs, not on the number 0.5.`:'Both boxes need to be filled.'}
+function ask(){const w=+$('askW').value,c=+$('askC').value,p=probAt(R,w,c),T=th();$('askWo').textContent=w;$('askCo').textContent=c;
+ $('askP').textContent=f2(p);
+ $('askSay').textContent=(p>=T?'Spam folder.':'Inbox.')+(w>=4&&c>=15&&p<T?' A message full of money words and capitals, and still in the inbox? The threshold is very high.':w<=2.5&&c<=10?' With so few clues, the filter cannot tell a careful spammer from a friend.':'');
+ drawMap($('far'),{ask:[w,c]})}
+const draw=()=>{drawS();drawStrip();drawMap($('map'));words();ask()};
+
+/* ---------- pointer: inspect a message, or move the threshold ---------- */
+const setTh=t=>{P.threshold=t;code.value=setIn(code.value,'threshold',t);sync();compute()};
+$('strip').onpointerdown=e=>setTh($('strip')._t(e.clientX-$('strip').getBoundingClientRect().left));
+$('strip').onpointermove=e=>{const t=$('strip')._t(e.clientX-$('strip').getBoundingClientRect().left),q=count(R,t);tip(e,`Threshold ${f2(t)}<br>Real messages lost: ${q.lost}<br>Spams in the inbox: ${q.missed}`)};
+$('strip').onpointerleave=()=>tip();
+for(const id of ['map','far']){const s=$(id);s.onpointermove=s.onpointerdown=e=>{const m=s._m;if(!m)return;const bx=s.getBoundingClientRect(),px=e.clientX-bx.left,py=e.clientY-bx.top;let k=-1,q=22**2;
+ R.w.forEach((w,i)=>{const z=(m.X(w)-px)**2+(m.Yc(R.c[i])-py)**2;if(z<q){q=z;k=i}});if(k<0)return tip();
+ tip(e,`${R.s[k]?'Spam':'Real message'}<br>${R.w[k]} money words per 100<br>${R.c[k]}% capitals<br>Probability of spam ${f2(R.p[k])}`)};s.onpointerleave=()=>tip()}
+
+/* ---------- Python (startPython in common.js) ---------- */
+const BOOT=`
+import json, io, contextlib, traceback, warnings
+import numpy as np
+_M = np.array(_msg, dtype=float)
+def old_messages():
+    return _M[:200, 0].copy(), _M[:200, 1].copy(), _M[:200, 2].astype(int)
+def new_messages():
+    return _M[200:, 0].copy(), _M[200:, 1].copy(), _M[200:, 2].astype(int)
+_GC, _GW = np.meshgrid(np.arange(41) * 1.5, np.arange(57) * 0.25, indexing="ij")
+def _prob(a, n):
+    a = np.asarray(a, float).reshape(-1)
+    if a.size != n: raise ValueError("spam_probability(w, c) must return one probability per message")
+    return np.nan_to_num(a, nan=0.5).clip(0, 1).tolist()
+def _run(src):
+    out = io.StringIO()
+    env = {"old_messages": old_messages, "new_messages": new_messages, "__name__": "__main__"}
+    try:
+        with contextlib.redirect_stdout(out), np.errstate(all="ignore"), warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            exec(compile(src, "code", "exec"), env)
+            for k in ("threshold", "new_words", "new_capitals", "new_spam", "spam_probability"):
+                if k not in env: raise NameError("The charts need a variable called '%s'" % k)
+            w = np.asarray(env["new_words"], float); c = np.asarray(env["new_capitals"], float); s = np.asarray(env["new_spam"], int)
+            if not (w.ndim == 1 and 1 <= w.size == c.size == s.size): raise ValueError("new_words, new_capitals and new_spam must be lists of the same length")
+            f = env["spam_probability"]
+            if not callable(f): raise TypeError("spam_probability must be a function of the two clues")
+            th = float(env["threshold"])
+            if not 0 < th < 1: raise ValueError("threshold must be between 0 and 1")
+            p = _prob(f(w, c), w.size); grid = _prob(f(_GW.ravel(), _GC.ravel()), _GW.size)
+        return json.dumps({"w": w.tolist(), "c": c.tolist(), "s": s.tolist(), "p": p, "grid": grid, "th": th, "out": out.getvalue()[:4000]})
+    except SyntaxError as e:
+        return json.dumps({"error": "Line %s: %s" % (e.lineno, e.msg), "out": out.getvalue()[:4000]})
+    except BaseException as e:
+        ln = [f.lineno for f in traceback.extract_tb(e.__traceback__) if f.filename == "code"]
+        return json.dumps({"error": ("Line %s: " % ln[-1] if ln else "") + type(e).__name__ + ": " + str(e), "out": out.getvalue()[:4000]})
+`;
+let py=null,deb=0;
+const state=s=>$('state').textContent=s;
+function startPy(){py=startPython({boot:BOOT,globals:{_msg:MSG},state,
+ dead:()=>{$('run').disabled=true;state('Python could not load here, so edits to the code will not run. The sliders still work: the page does the same calculation itself. Try reloading, or another network.')},
+ ready:again=>{$('run').disabled=false;if(again)return state('Python is ready again.');state('Python is ready. The charts come from the code below.');runPy()},
+ stopped:()=>{const o=$('out');o.hidden=false;o.className='bad';o.textContent='Stopped after 10 seconds. Is there a loop that never ends? Python is restarting; change the code before you run it again.';$('run').textContent='Run'},
+ result:r=>{$('run').disabled=false;$('run').textContent='Run';const o=$('out');
+  o.hidden=false;o.className=r.error?'bad':'';o.textContent=(r.out||'')+(r.error?r.error+'\nThe charts still show the last run that worked.':'')||'Done. Nothing was printed.';
+  if(r.error)return;R={...r,by:'python'};isPlainRun=isPlain();draw()}})}
+function runPy(){if(!py||!py.ready)return;py.run(code.value);$('run').disabled=true;$('run').textContent='Running'}
+/* A slider move draws at once with the page's own copy of the calculation, then Python confirms it. */
+function compute(){if(isPlain()&&legal(P)){R=model(P);isPlainRun=true;draw()}clearTimeout(deb);deb=setTimeout(()=>{if(py&&py.ready)runPy()},250)}
+$('run').onclick=()=>{Object.assign(P,readIn(code.value));sync();runPy()};
+code.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(!$('run').disabled)$('run').click()}};
+$('reset').onclick=()=>{Object.assign(P,DEF);code.value=template(P);$('out').hidden=true;sync();compute()};
+$('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText(`# old_messages() and new_messages() are supplied by the guide. To run this elsewhere, keep the next lines.
+import numpy as np
+rng = np.random.default_rng(0)
+def make_messages(n):
+    is_spam = (rng.uniform(size=n) < 0.4).astype(int)
+    words = np.where(is_spam, rng.normal(5, 2.2, n), rng.normal(2, 1.4, n)).clip(0).round(1)
+    capitals = np.where(is_spam, rng.normal(20, 9, n), rng.normal(8, 5, n)).clip(0, 60).round()
+    return words, capitals, is_spam
+def old_messages():
+    return make_messages(200)
+def new_messages():
+    return make_messages(100)
+
+`+code.value);b.textContent='Copied'}catch(x){code.select();b.textContent='Press Ctrl or Cmd + C'}setTimeout(()=>b.textContent='Copy the code',2000)};
+
+/* ---------- prediction ---------- */
+const REPLY=['Not quite: one kind goes down, the other goes up.','Exactly.','It changes a lot, in fact.'];
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('opts').children].forEach(c=>c.setAttribute('aria-pressed',c===b));
+ $('reply').innerHTML=esc(REPLY[+b.dataset.g])+' Now see it: try the threshold <button data-t="0.1">0.1</button> <button data-t="0.5">0.5</button> <button data-t="0.9">0.9</button>'};
+$('reply').onclick=e=>{const v=e.target.dataset?.t;if(!v)return;setTh(+v);$('cm').scrollIntoView({block:'center',behavior:calm?'auto':'smooth'})};
+
+/* ---------- limits: your own message ---------- */
+$('askW').oninput=$('askC').oninput=ask;
+$('calmSpam').onclick=()=>{$('askW').value=2;$('askC').value=6;ask()};
+
+/* ---------- start ---------- */
+$('rows').innerHTML=OLD.slice(0,6).map((m,i)=>`<tr><td>${i+1}</td><td>${m[0].toFixed(1)}</td><td>${m[1]}</td><td>${m[2]?'spam':'real'}</td></tr>`).join('');
+if(innerWidth<700)$('codebox').open=false;
+const ro=new ResizeObserver(()=>draw());['strip','map','far','sshape'].forEach(i=>ro.observe($(i)));
+sync();draw();setTimeout(startPy,600);
+}
+</script>
 </body>
 </html>

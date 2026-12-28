@@ -7,8 +7,9 @@ Author: Anna Paula Bacalhau. She talks with Claude in French; the page, the code
 - Cover (`index.html`) and one page per chapter, since 2026-12-27.
 - Chapter 1 (linear regression): complete, in `linear-regression.html`.
 - Chapter 2 (polynomial regression): complete, in `polynomial-regression.html`.
-- Chapters 3 to 8: "Coming soon" pages (title, question, what the chapter will cover).
-- Still to do: the beginner test of chapters 1 and 2.
+- Chapter 3 (logistic regression): complete, in `logistic-regression.html`.
+- Chapters 4 to 8: "Coming soon" pages (title, question, what the chapter will cover).
+- Still to do: the beginner test of chapters 1 to 3.
 
 ## Private files (ignored by git, never commit them)
 - `docs/decisions.md`: all design decisions. Read it before changing the format or writing a chapter.
@@ -53,6 +54,13 @@ This repository is meant to be **public** on GitHub (`learning-how-machine-learn
 - The reader's code must define `temperature`, `demand`, `hidden_t`, `hidden_d`, `predict` (a function) and `errors` (seen and hidden error for each degree). `_run` evaluates `predict` on a grid from −15 to 45 °C, and the page draws that grid.
 - Challenge: step 1 with 20 days, within 5% of the best hidden error; step 2 with 150 days and degree 15, within 15%. Values checked with NumPy on the page's random draws (noise 8): best degree 7 with 20 days (86.3); degree 15 with 150 days gives 65.8 for a best of 60.2.
 
+## How the code works (chapter 3)
+- The messages: `MSG`, 300 messages `[money words per 100, capitals %, 1 if spam]`, drawn with `rnd` right after `U` and `Z` (so the page must not call `rnd` before). 0 to 199 are the old messages (learning), 200 to 299 the new ones (counting mistakes). Python receives the same list (`_msg`) through `old_messages` and `new_messages`: the data are never drawn twice.
+- Learning: gradient descent on the log loss, written in NumPy (`learning_rate = 0.5`, not a slider). The page copy is `learn`. scikit-learn is only shown, in "The short way", never loaded.
+- The reader's code must define `threshold`, `new_words`, `new_capitals`, `new_spam` and `spam_probability(w, c)` (a function). `_run` evaluates it on the new messages and on a 57 × 41 grid of clues; the page draws the boundary from that grid (marching squares), so it stays right even if the reader changes the model.
+- Mistakes are always counted by the page (`count`), from the probabilities and the threshold.
+- Challenge: step 1, no real message lost; step 2, among the thresholds 0.05 to 0.95 that lose none, the fewest spams in the inbox. Only with at least 100 steps. Values (300 steps): 4 lost and 7 in the inbox at 0.5; 0 lost and 11 in the inbox at 0.8, the answer.
+
 ## Test
 Playwright runs in a virtual environment of the project:
 
@@ -61,7 +69,7 @@ Playwright runs in a virtual environment of the project:
     .venv/bin/playwright install chromium
     .venv/bin/python tests/test_page.py
 
-The tests check every page: the cover, chapters 1 and 2 with the real Python (the page and Python must show the same numbers), and each "Coming soon" page (menu, internal links, no horizontal overflow at 1280 and 390 px in light and dark themes, no JavaScript error).
+The tests check every page: the cover, chapters 1 to 3 with the real Python (the page and Python must show the same numbers), and each "Coming soon" page (menu, internal links, no horizontal overflow at 1280 and 390 px in light and dark themes, no JavaScript error).
 
 ## Publish
 Address: https://apbacalhau.com/learning-how-machine-learns/ (neighbouring repository `../apbacalhau-site`, read its README). A `git push` on `main` of that repository publishes automatically on Hostinger.

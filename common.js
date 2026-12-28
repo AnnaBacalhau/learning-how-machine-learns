@@ -8,7 +8,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const CH=[
   ['linear-regression', 'Linear regression', 'How much electricity will a city need on a cold day? Drawing the straight line that passes closest to the data.', true],
   ['polynomial-regression', 'Polynomial regression', 'The same city over a whole year. When does a flexible curve stop learning and start memorising?', true],
-  ['logistic-regression', 'Logistic regression', 'Is this message spam? Predicting a yes or a no, and choosing where to draw the boundary.', false],
+  ['logistic-regression', 'Logistic regression', 'Is this message spam? Predicting a yes or a no, and choosing where to draw the boundary.', true],
   ['regression-tree', 'Regression tree', 'How many shared bikes will be needed? Learning by asking a series of simple questions.', false],
   ['k-means', 'K-means', 'Redraw a photo with only a few colours. Finding groups when nobody has labelled the data.', false],
   ['pca', 'PCA', 'Handwritten digits, each made of 64 numbers, summed up on 2 axes.', false],
