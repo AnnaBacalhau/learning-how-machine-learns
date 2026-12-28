@@ -27,7 +27,8 @@ CHAPTERS = [
     ("t-sne", "t-SNE"),
     ("neural-network", "A small neural network"),
 ]
-READY = {"linear-regression", "polynomial-regression", "logistic-regression"}
+# Which chapters are ready: read from CH in common.js, the single source (see tools/chapters.py).
+READY = set(re.findall(r"\['([a-z-]+)', '[^']+', '[^']+', true\]", (ROOT / "common.js").read_text(encoding="utf-8")))
 PAGES = [""] + [slug + ".html" for slug, _ in CHAPTERS]
 
 

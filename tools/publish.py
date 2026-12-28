@@ -9,6 +9,7 @@ Usage, from this repository:
     .venv/bin/python tools/publish.py --dry-run    only show what would change
     .venv/bin/python tools/publish.py --skip-tests copy without running the tests
 
+First, tools/chapters.py brings every page in line with CH in common.js.
 The script does not commit or push: read `git status` in the site repository, then commit and push there.
 """
 import argparse
@@ -17,6 +18,8 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+import chapters  # tools/chapters.py: brings the pages in line with CH in common.js
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT.parent / "apbacalhau-site"
@@ -58,6 +61,13 @@ def main():
     if not (SITE / ".git").exists():
         sys.exit(f"Website repository not found: {SITE}")
 
+    # Every page must match the chapter list CH in common.js (cover cards, "Next chapter" links, the website's note).
+    changed = chapters.sync(write=not args.dry_run)
+    for path in changed:
+        print(f"  {'would update' if args.dry_run else 'updated':12} {path.relative_to(ROOT.parent)} (from CH in common.js)")
+    if changed and not args.dry_run:
+        print("Commit these changes in learning-ML too.")
+
     if not args.skip_tests and not args.dry_run:
         print("Running the tests (about a minute)...")
         result = subprocess.run([sys.executable, str(ROOT / "tests" / "test_page.py")], capture_output=True, text=True)
@@ -86,7 +96,6 @@ def main():
         (TARGET / rel).unlink()
     print(f"\nCopied into {TARGET}.")
     print("Next: in apbacalhau-site, check `git status`, then commit and push.")
-    print("If a chapter became ready, also update the guide's card in index.html and en/index.html of the site.")
 
 
 if __name__ == "__main__":

@@ -27,8 +27,8 @@ This repository is meant to be **public** on GitHub (`learning-how-machine-learn
 
 ## Adding or finishing a chapter
 1. Write the chapter in its page, following the path of chapter 1 (method, problem, data, code with "What do you expect?", limits, challenge).
-2. In `common.js`, set the chapter to ready (`true`) in `CH`; in `tests/test_page.py`, add it to `READY` and write its tests.
-3. On the cover, turn its card into a ready card ("Read the chapter").
+2. In `common.js`, set the chapter to ready (`true`) in `CH`, and write its tests in `tests/test_page.py` (the tests read `CH` to know which chapters are ready).
+3. Run `.venv/bin/python tools/chapters.py` (`tools/publish.py` runs it first anyway). From `CH`, it rewrites the cover's cards, the "Next chapter · coming soon" links and the guide's note on the website (`data-guide-status`, in French and English). Never change those by hand.
 4. If two chapters need the same code, move it into `common.js` then, not before (this is how `linkSettings` and `startPython` got there, with chapter 2).
 
 ## Rules
@@ -73,7 +73,7 @@ The tests check every page: the cover, chapters 1 to 3 with the real Python (the
 
 ## Publish
 Address: https://apbacalhau.com/learning-how-machine-learns/ (neighbouring repository `../apbacalhau-site`, read its README). A `git push` on `main` of that repository publishes automatically on Hostinger.
-1. Run `.venv/bin/python tools/publish.py`: it runs the tests, then copies exactly the published files (HTML pages, `common.css`, `common.js`, `fonts/`) into `../apbacalhau-site/learning-how-machine-learns/`, and removes files that no longer exist here. `--dry-run` only shows what would change. Never edit the copy in the site by hand.
-2. The project cards are in `index.html` and `en/index.html` of the site: update them when a chapter is added.
+1. Run `.venv/bin/python tools/publish.py`: it brings the pages in line with `CH` (`tools/chapters.py`), runs the tests, then copies exactly the published files (HTML pages, `common.css`, `common.js`, `fonts/`) into `../apbacalhau-site/learning-how-machine-learns/`, and removes files that no longer exist here. `--dry-run` only shows what would change. Never edit the copy in the site by hand.
+2. The guide's card on the site (`index.html`, `en/index.html`): its note on the number of chapters is written by `tools/chapters.py`; change the rest of the card by hand.
 3. Python comes from jsDelivr: the site's legal notice says so, in the project's paragraph. If the guide loads anything else from outside, complete that paragraph, in French and in English.
 4. Ask Anna Paula before every `git push`.

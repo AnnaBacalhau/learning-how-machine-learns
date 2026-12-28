@@ -50,7 +50,7 @@ python3 -m venv .venv
 ```
 
 ## Publish it
-The website is a separate repository (`apbacalhau-site`). `.venv/bin/python tools/publish.py` runs the tests, then copies the published files into it; the website is then committed and pushed from there.
+The website is a separate repository (`apbacalhau-site`). `.venv/bin/python tools/publish.py` first brings every page in line with the chapter list in `common.js` (`tools/chapters.py`: cover cards, "Next chapter" links, the website's note), runs the tests, then copies the published files into it; the website is then committed and pushed from there.
 
 ## Status
 Chapters 1 to 3 are online. Chapters 4 to 8 have their page and are coming soon.
