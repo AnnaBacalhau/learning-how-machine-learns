@@ -279,6 +279,80 @@ def test_logistic_regression(browser, base):
     page.close()
 
 
+def test_regression_tree(browser, base):
+    page = browser.new_page(viewport={"width": 1280, "height": 850})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    url = base + "regression-tree.html"
+    page.goto(url)
+    text = lambda i: page.inner_text("#" + i)
+    page.wait_for_function(
+        "/come from|could not/.test(document.getElementById('state').textContent)", timeout=120000)
+    check("chapter 4: the days load and Python starts", "come from" in text("state"))
+    check("chapter 4: the data table shows real days", page.locator("#rows tr").count() == 6)
+    page.wait_for_function("!document.getElementById('out').hidden")
+    # Depth 2, 2 clues: values computed beforehand with NumPy on data/bikes.json.
+    check("chapter 4: first Python result (887 and 766 bikes)",
+          "learned from: 887 bikes" in text("out") and "hidden days: 766 bikes" in text("out"))
+    check("chapter 4: the first question is about the temperature", text("tree").startswith("Colder than 17.8 °C?"))
+    check("chapter 4: with 2 clues, one staircase per year and no note", page.is_hidden("#fitnote"))
+
+    def settings(depth, clues):
+        page.evaluate("""([d, c]) => {
+          for (const [key, v] of [['depth', d], ['clues', c]]) {
+            const s = document.querySelector(`#experiment [data-ctl=${key}] input`);
+            s.value = v; s.dispatchEvent(new Event('input')) } }""", [depth, clues])
+        before = (text("nums"), text("tree"))
+        page.wait_for_function("document.getElementById('run').textContent === 'Run'")
+        page.wait_for_timeout(1000)
+        page.wait_for_function("document.getElementById('run').textContent === 'Run'")
+        # The same numbers, and the same tree, question by question.
+        check(f"chapter 4: the page and Python agree (depth {depth}, {clues} clues)", before == (text("nums"), text("tree")))
+    # All 30 settings (depth 1 to 15, 2 or 4 clues) were checked once the same way, on 2026-12-29: no difference.
+
+    settings(1, 2)
+    check("chapter 4: depth 1 is too simple", "Too simple" in text("say"))
+    settings(15, 2)
+    check("chapter 4: depth 15 memorises", "memorising" in text("say") and "single day" in text("tsum"))
+    settings(3, 2)
+    check("chapter 4: challenge step 1 (depth 3, 2 clues)", page.get_attribute("#g1", "class") == "ok")
+    settings(6, 4)
+    check("chapter 4: challenge step 2 (depth 6, 4 clues)", page.get_attribute("#g2", "class") == "ok")
+    check("chapter 4: challenge solved", "You did it" in text("won") and "670" in text("won") and "628" in text("won"))
+    check("chapter 4: with 4 clues, a note replaces the staircases", page.is_visible("#fitnote"))
+    check("chapter 4: the tree keeps a leaf for Hurricane Sandy alone", "that day alone" in text("sandy"))
+
+    page.click("#opts button[data-g='0']")
+    page.click("#reply button[data-k='1']")
+    page.wait_for_timeout(300)
+    check("chapter 4: the prediction buttons show the first question",
+          "Exactly" in text("reply") and text("tree").startswith("Colder than 17.8 °C?") and "1 question in all" in text("tsum"))
+
+    page.evaluate("v => { const s = document.getElementById('askT'); s.value = v; s.dispatchEvent(new Event('input')) }", 45)
+    check("chapter 4: beyond the hottest day, the tree cannot extrapolate", "never learned" in text("askSay"))
+    page.select_option("#askY", "2013")
+    check("chapter 4: 2013 gets a 2012 forecast", "never seen 2013" in text("askSay"))
+
+    page.fill("#code", page.input_value("#code").replace("np.unique", "np.uniq", 1))
+    page.click("#run")
+    page.wait_for_function("document.getElementById('out').className === 'bad'")
+    check("chapter 4: a Python error is explained", "uniq" in text("out"))
+
+    page.fill("#code", "while True:\n    pass\n")
+    page.click("#run")
+    page.wait_for_function("/Stopped after 10 seconds/.test(document.getElementById('out').textContent)", timeout=20000)
+    check("chapter 4: an endless loop is stopped after 10 seconds", True)
+    page.wait_for_function("/ready again/.test(document.getElementById('state').textContent)", timeout=120000)
+    page.click("#reset")
+    page.wait_for_timeout(2000)
+    check("chapter 4: Reset brings the first result back", "766" in text("nums") and "887" in text("nums"))
+
+    current = page.locator("#menulist a[aria-current=page]")
+    check("chapter 4: the menu marks this chapter", current.count() == 1 and current.get_attribute("href") == "regression-tree.html")
+    common_checks(page, url, errors, "chapter 4")
+    page.close()
+
+
 def test_chapter_list_matches():
     """The list of chapters in common.js and in this file must stay the same."""
     js = (ROOT / "common.js").read_text(encoding="utf-8")
@@ -297,6 +371,7 @@ def main():
         test_linear_regression(browser, base)
         test_polynomial_regression(browser, base)
         test_logistic_regression(browser, base)
+        test_regression_tree(browser, base)
         for i, (slug, title) in enumerate(CHAPTERS):
             if slug not in READY:
                 test_soon(browser, base, i, slug, title)

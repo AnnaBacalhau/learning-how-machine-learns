@@ -3,41 +3,181 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Regression tree (coming soon) · Learning how machine learns</title>
-<meta name="description" content="Chapter 4 of an interactive beginner's guide to machine learning: regression tree. Coming soon.">
-<meta property="og:title" content="Regression tree (coming soon) · Learning how machine learns">
-<meta property="og:description" content="Chapter 4 of an interactive beginner's guide to machine learning: regression tree. Coming soon.">
+<title>Regression tree · Learning how machine learns</title>
+<meta name="description" content="Chapter 4 of an interactive beginner's guide to machine learning. A regression tree learns from 731 real days of shared bikes in Washington DC. Change its depth or edit real Python, and read the questions it learned.">
+<meta property="og:title" content="Regression tree · Learning how machine learns">
+<meta property="og:description" content="Chapter 4 of an interactive beginner's guide to machine learning. A regression tree learns from 731 real days of shared bikes in Washington DC. Change its depth or edit real Python, and read the questions it learned.">
 <meta property="og:url" content="https://apbacalhau.com/learning-how-machine-learns/regression-tree.html">
 <link rel="canonical" href="https://apbacalhau.com/learning-how-machine-learns/regression-tree.html">
 <link rel="stylesheet" href="common.css">
+<style>
+#fit,#far{height:clamp(300px,36vw,400px)}#errs{height:230px;cursor:pointer;touch-action:pan-y}
+.key[hidden]{display:none}.key{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--soft);font-size:14px;margin:6px 0 0}.key span{display:inline-flex;align-items:center;gap:6px}
+.dot,.dia,.odot,.stair,.gap{display:inline-block;width:.8em;height:.8em}.dot{background:var(--data);border-radius:50%}.dia{background:var(--data);transform:rotate(45deg) scale(.85)}
+.odot{border:2px solid var(--data);border-radius:50%}.stair{border-top:3px solid var(--ink);border-right:3px solid var(--ink);height:.5em}.gap{border-left:2px dashed var(--err);width:2px}
+.tree,.tree ul{list-style:none;margin:0;padding:0}.tree ul{margin:2px 0 4px 6px;padding-left:18px;border-left:2px solid var(--line)}.tree li{margin:3px 0}
+.tree .q{font-weight:700}.tree i{font-style:normal;color:var(--soft);font-size:14px;margin-right:4px}.tree small,.tsum{color:var(--soft);font-size:14px}
+.tree b{font:800 18px/1.2 "Schibsted Grotesk",Arial,sans-serif}#askP{font-variant-numeric:normal}.tree .more{color:var(--soft);font-size:15px}
+.treebox{padding:16px 18px;background:var(--bg);border-radius:8px}.tsum{margin:10px 0 0;max-width:none}
+.short{margin-top:24px;border-top:1px solid var(--line)}.short pre{margin:0 0 14px;padding:14px 16px;background:var(--bg);border-radius:8px;font-size:15px;overflow-x:auto}
+.credit{color:var(--soft);font-size:15px;margin-top:10px}
+.ask select{width:100%}.ask .ctl select{min-height:44px}
+#path{margin:0 0 1em;padding-left:1.3em}#path li{margin:2px 0}
+</style>
 </head>
 <body data-chapter="regression-tree">
 
 <nav class="bar" aria-label="Guide"><div class="in">
   <a class="brand" href="./" title="All chapters">← <span>Learning how machine learns</span></a>
   <details class="menu" id="menu"><summary>Chapters</summary><ol id="menulist"></ol></details>
+  <div class="scroll"><a href="#method">The method</a><a href="#problem">The problem</a><a href="#data">The data</a><a href="#experiment">The code</a><a href="#limits">The limits</a><a href="#challenge">The challenge</a></div>
 </div></nav>
 
 <header class="band sun"><div class="in">
-  <p class="kicker">Chapter 4 of 8 · <span class="soon">Coming soon</span></p>
+  <p class="kicker">Chapter 4 of 8</p>
   <h1>Regression tree</h1>
-  <p class="lead">How many shared bikes will people use tomorrow? A tree of simple questions finds the answer.</p>
+  <p class="lead">How many shared bikes will people ride tomorrow? A tree of simple questions gives a number, and anyone can read how it got there.</p>
 </div></header>
 
 <main>
-<section class="band"><div class="in">
+<section class="band" id="method"><div class="in">
+  <h2>The method: a game of questions</h2>
   <div class="two">
     <div>
-      <h2>What this chapter will be about</h2>
-      <p>A city wants to know how many shared bikes people will use tomorrow. A regression tree learns a series of simple questions: is it raining? Is it a working day? Is it warm?</p>
-      <p>Each answer leads to another question, until the tree gives a number.</p>
+      <p>A regression tree predicts a number by asking <b>yes-or-no questions</b> about the clues: “Is it colder than 17.8&nbsp;°C?” Each answer leads to another question, or to a <b>leaf</b>. The leaf gives the forecast: the average of the past days that ended up there.</p>
+      <p>The machine chooses the questions itself. At each step, it tries every clue and every place to cut it, and keeps the question that splits the days into two groups that are as alike as possible inside.</p>
+      <p>The number of questions in a row is the <b>depth</b> of the tree. Too few, and it misses real differences. Too many, and each leaf holds one or two days: the tree learns them by heart, as the flexible curve did in chapter 2.</p>
+      <ul class="role">
+        <li><span class="k-data">Blue is the data</span>, <span class="k-model">the solid line is the model</span>, <span class="k-err">magenta is the error</span>.</li>
+        <li>New in this chapter: <span class="dot" aria-hidden="true"></span> a round dot is a day of 2011, <span class="dia" aria-hidden="true"></span> a diamond a day of 2012. As in chapter 2, <span class="odot" aria-hidden="true"></span> open shapes are hidden days.</li>
+      </ul>
     </div>
     <div>
-      <h3>The new idea</h3>
-      <p>Learning rules that anyone can read, and why a tree that is too deep overfits.</p>
-      <h3>While you wait</h3>
-      <p>This chapter is being written. Chapter 1 is ready, and it introduces the ideas that every other chapter builds on.</p>
-      <p class="links"><a class="btn main" href="linear-regression.html">Start with chapter 1</a><a class="btn" href="./">All chapters</a></p>
+      <h3>Where it is used</h3>
+      <ul class="uses">
+        <li><b>Medicine</b>Short decision rules for emergencies, where each step must be quick to check: which patients need a scan?</li>
+        <li><b>Banking and insurance</b>Decisions that have to be explained to the customer, one question at a time.</li>
+        <li><b>Industry</b>Finding which machine settings lead to faulty parts.</li>
+        <li><b>Machine learning itself</b>Random forests and gradient boosting combine hundreds of trees. For tables of numbers, they are still among the best methods today.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band sun" id="problem"><div class="in">
+  <h2>How many bikes will people ride tomorrow?</h2>
+  <div class="two">
+    <p>In a bike-sharing service, people take a bike at one station and leave it at another. Every night, the company moves bikes around by truck, plans repairs and chooses how many people will work the next day.</p>
+    <p>It has records of past days, and tomorrow's weather forecast. <b>Can a machine learn from those days how many bikes will be rented tomorrow? And can people read how it decides?</b></p>
+  </div>
+</div></section>
+
+<section class="band" id="data"><div class="in">
+  <h2>The data: 731 real days in Washington</h2>
+  <div class="two">
+    <div>
+      <p>The data are <b>real</b>: every day of 2011 and 2012 at Capital Bikeshare, the bike-sharing service of Washington DC. For each day: the number of bikes rented, the temperature, the weather (clear, misty, or rain or snow), whether it was a working day, and the year.</p>
+      <p>The service grew fast: about 3,400 bikes a day on average in 2011, 5,600 in 2012. So we start with <b>two clues</b>, the temperature and the year, then add the weather and the working day.</p>
+      <p>The machine learns from <b>548 days</b>. We keep <b>183 other days hidden</b>, to test it on days it has never seen.</p>
+    </div>
+    <div><table><thead><tr><th>Day</th><th>Temp. (°C)</th><th>Weather</th><th>Working day</th><th>Bikes</th></tr></thead><tbody id="rows"><tr><td colspan="5">Loading the days…</td></tr></tbody></table>
+    <p class="credit">The first six days it learns from. Data: Bike Sharing Dataset, by Hadi Fanaee-T (2013), from Capital Bikeshare's public records and freemeteo.com weather, <a href="https://doi.org/10.24432/C5W894">UCI Machine Learning Repository</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; described in Fanaee-T and Gama, <a href="https://doi.org/10.1007/s13748-013-0040-3">Progress in Artificial Intelligence</a> (2013). We turned the temperature back into °C, rounded it to 0.1&nbsp;°C, and shuffled the days.</p></div>
+  </div>
+</div></section>
+
+<section class="band tint" id="experiment"><div class="in">
+  <h2>The code: grow the tree, then choose its depth</h2>
+  <p>There is no formula for the best tree here, and no small steps either. The machine tries <b>every question</b> it could ask: each clue, cut at each value it has seen. It keeps the best one, then starts again on each side.</p>
+  <p>The code grows the tree 15 questions deep, once. A tree of depth 3 is simply its top three levels: the first questions never depend on what comes below. You choose how many levels to use.</p>
+
+  <fieldset class="guess"><legend>With all four clues, which question will the tree ask first?</legend>
+    <div class="opts" id="opts"><button data-g="0">Is it warm?</button><button data-g="1">Which year is it?</button><button data-g="2">Is it raining?</button><button data-g="3">Is it a working day?</button></div>
+    <p class="reply" id="reply" aria-live="polite">Choose an answer, then test it.</p>
+  </fieldset>
+
+  <div class="lab">
+    <div>
+      <div data-ctl="depth"></div><div data-ctl="clues"></div>
+      <div class="btns"><button id="reset">Reset</button></div>
+    </div>
+    <div class="charts">
+      <div class="nums" id="nums"></div>
+      <div><h3 id="fith">The forecast and the days</h3><svg id="fit" role="img" aria-labelledby="fith"></svg>
+        <p class="key"><span><span class="dot"></span>2011</span><span><span class="dia"></span>2012</span><span><span class="odot"></span>hidden day</span><span><span class="stair"></span>forecast</span><span><span class="gap"></span>gap on a hidden day</span></p>
+        <p class="key" id="fitnote" hidden>With 4 clues, the forecast also depends on the weather and the day of the week: it is no longer one staircase per year. A short black line marks the forecast of each hidden day.</p></div>
+      <div><h3 id="treeh">The questions it learned</h3><div class="treebox"><ul class="tree" id="tree" aria-labelledby="treeh"></ul><p class="tsum" id="tsum"></p></div></div>
+      <div><h3 id="errsh">Average gap, in bikes, for every depth</h3><svg id="errs" role="img" aria-labelledby="errsh"></svg>
+        <p style="color:var(--soft);font-size:14px;margin:6px 0 0">Solid: hidden days. Dashed: days it learned from. Click the chart to choose a depth.</p></div>
+      <p class="say" id="say" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <details class="codebox" id="codebox" open><summary>The Python code behind these charts</summary>
+    <p>The sliders write into the first lines of this code. Change anything you like, then press Run. A mistake cannot break the page: Reset brings everything back.</p>
+    <p class="state" id="state" role="status">Python has not started yet.</p>
+    <label for="code" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Python code</label>
+    <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" style="height:93em"></textarea>
+    <div class="btns" style="margin-top:14px"><button class="main" id="run" disabled>Run</button><button id="copy">Copy the code</button></div>
+    <pre id="out" aria-live="polite" hidden></pre>
+  </details>
+
+  <details class="short"><summary>The short way: scikit-learn</summary>
+    <p>In real projects, nobody writes these loops by hand. The library <b>scikit-learn</b> grows the same kind of tree in one line:</p>
+    <pre><code>from sklearn.tree import DecisionTreeRegressor
+
+model = DecisionTreeRegressor(max_depth=max_depth).fit(clues, bikes)
+forecast = model.predict(hidden_clues)</code></pre>
+    <p>It sorts the days once for each clue instead of testing every cut separately, which is much faster. It cuts halfway between two values instead of at a value. When two questions are exactly as good, which one it keeps depends on its <code>random_state</code> setting. The tree is almost always the same as ours. This page does not run it: scikit-learn is a large extra download. Writing the loops ourselves shows what that one line does.</p>
+  </details>
+
+  <details class="math"><summary>The math</summary>
+    <p>For a group of days with bike counts <i>y</i><sub>1</sub>, …, <i>y</i><sub>n</sub> and average <i>ȳ</i>, the <b>spread</b> is the sum of the squared gaps to the average:</p>
+    <p class="eq">S = Σ (y<sub>i</sub> − ȳ)<sup>2</sup></p>
+    <p>A question “clue <i>j</i> &lt; <i>c</i>?” splits the group into the days that answer yes and the days that answer no. The machine tries every clue <i>j</i> and every value <i>c</i> it has seen, and keeps the question with the smallest total:</p>
+    <p class="eq">S<sub>yes</sub> + S<sub>no</sub></p>
+    <p>A leaf forecasts the average <i>ȳ</i> of its days: no other number makes the squared gaps of that leaf smaller. So the tree reduces the same error as chapters 1 and 2, the squared gap.</p>
+    <p>The page shows the <b>average gap</b> instead, (1/n) Σ |forecast − y|, in bikes: an average squared gap would be in millions of “squared bikes”, which nobody can picture.</p>
+    <p>The tree is <b>greedy</b>: it takes the best question now and never changes it later. Trying every possible tree would take far too long, even for a computer. A tree of depth <i>d</i> has at most 2<sup><i>d</i></sup> leaves. At depth 15 that would be 32,768 leaves, for 548 days: most leaves end up with a single day.</p>
+  </details>
+</div></section>
+
+<section class="band" id="limits"><div class="in">
+  <h2>The limits: a tree only knows the days it has seen</h2>
+  <div class="two">
+    <div class="ask">
+      <p>Ask the tree you grew above about any day, even one it could never have seen.</p>
+      <div class="ctl"><label for="askT">Temperature (°C) <output id="askTo"></output></label><input type="range" id="askT" min="-5" max="45" step="0.5" value="25"></div>
+      <div class="ctl"><label for="askY">Year</label><select id="askY"><option>2011</option><option selected>2012</option><option>2013</option></select></div>
+      <div class="ctl"><label for="askW">Weather</label><select id="askW"><option value="1">Clear</option><option value="2">Misty</option><option value="3">Rain or snow</option></select></div>
+      <div class="ctl"><label for="askK">Day</label><select id="askK"><option value="1">Working day</option><option value="0">Weekend or holiday</option></select></div>
+      <p>Forecast <b class="big" id="askP"></b></p>
+      <ol id="path" aria-label="The questions and the answers for this day"></ol>
+      <p id="askSay" aria-live="polite"></p>
+    </div>
+    <div><h3 id="farh">Your day, and the temperatures it never saw</h3><svg id="far" role="img" aria-labelledby="farh"></svg></div>
+  </div>
+  <div class="two" style="margin-top:36px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));row-gap:12px">
+    <div><h3>Steps, not slopes</h3><p>Between two cuts, one degree more changes nothing. Across a cut, the forecast jumps by hundreds of bikes. Real people do not change their plans that suddenly.</p></div>
+    <div><h3>Never beyond what it has seen</h3><p>A leaf gives the average of past days, so the tree can never forecast more bikes than its busiest leaf. If the service keeps growing, it will not notice.</p></div>
+    <div><h3>A small change, a different tree</h3><p>Remove a few days, and the first question can change, and every question below it. Random forests and gradient boosting fix this by growing hundreds of trees on slightly different days and combining their answers.</p></div>
+    <div><h3>The weather is not the whole story</h3><p id="sandy">On 29 October 2012, Hurricane Sandy reached Washington: offices and public transport closed, and only 22 bikes were rented.</p></div>
+  </div>
+</div></section>
+
+<section class="band sun" id="challenge"><div class="in">
+  <h2>The challenge: the right depth</h2>
+  <div class="two">
+    <div>
+      <p>A tree that is too shallow misses real differences. A tree that is too deep learns the days by heart. The best depth is the one that makes the smallest gap on the hidden days.</p>
+      <p><b>Step 1.</b> With 2 clues, find the depth with the smallest average gap on the hidden days.</p>
+      <p><b>Step 2.</b> Do the same with 4 clues. Does the best tree ask more questions, or fewer?</p>
+      <div data-ctl="depth"></div><div data-ctl="clues"></div>
+    </div>
+    <div>
+      <ul class="goal"><li id="g1"><span>Step 1: the best depth with 2 clues</span><b></b></li><li id="g2"><span>Step 2: the best depth with 4 clues</span><b></b></li></ul>
+      <p id="won" aria-live="polite"></p>
+      <details><summary>Give me a hint</summary><p>In the chart of average gaps above, look for the lowest point of the solid line, and click it. Then move the number of clues and look again.</p></details>
+      <details><summary>Going further</summary><p>In the code, set <code>n_clues = 1</code> and press Run: the temperature alone. The best depth falls to 1, because the growth from 2011 to 2012 blurs everything else. Then try depth 15 and find the leaf that holds Hurricane Sandy.</p></details>
     </div>
   </div>
 </div></section>
@@ -54,9 +194,311 @@
 
 <footer class="band tint"><div class="in">
   <p><b>Learning how machine learns</b>, by Anna Paula Bacalhau. <a href="https://apbacalhau.com">apbacalhau.com</a> · <a href="https://github.com/AnnaBacalhau/learning-how-machine-learns">Source code</a></p>
-  <p style="font-size:15px;margin:0">Text: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, reuse it with credit. Code: <a href="https://opensource.org/license/mit">MIT licence</a>. Python runs in your browser with Pyodide, loaded from jsDelivr; nothing you type is sent anywhere. <a href="https://apbacalhau.com/en/legal-notice.html">Legal notice</a>.</p>
+  <p style="font-size:15px;margin:0">Text: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, reuse it with credit. Code: <a href="https://opensource.org/license/mit">MIT licence</a>. Data: Bike Sharing Dataset (Fanaee-T, 2013), from Capital Bikeshare, <a href="https://doi.org/10.24432/C5W894">UCI Machine Learning Repository</a>, CC BY 4.0. Python runs in your browser with Pyodide, loaded from jsDelivr; nothing you type is sent anywhere. <a href="https://apbacalhau.com/en/legal-notice.html">Legal notice</a>.</p>
 </div></footer>
+<div class="tip" id="tip" hidden></div>
 
 <script src="common.js"></script>
+<script>
+{
+/* Shared from common.js: lin, seg, esc, calm, tip, plot, linkSettings, startPython. */
+
+/* ---------- the real days: data/bikes.json, built by tools/make_bikes.py ----------
+   Each row: date, temperature (°C), year, weather (1 clear, 2 misty, 3 rain or snow), working day (1 or 0), bikes.
+   Rows 0..182 are the hidden days, 183..730 the days the tree learns from.
+   Python receives the same rows (old_days, hidden_days in BOOT), so both sides use exactly the same data. */
+const pick=(rows,n)=>rows.map(r=>r.slice(1,1+n)),bikesOf=rows=>rows.map(r=>r[5]);
+const DEEPEST=15,WEATHER=['','clear','misty','rain or snow'],NAMES=['temperature','year','weather','working day'];
+/* Temperatures where the staircases are drawn: halfway between the 0.1 °C steps of the data, so never on a cut. */
+const GRID=Array.from({length:500},(_,i)=>-4.95+0.1*i);
+let ROWS=null,OLD=null,HID=null,TMIN=0,TMAX=0;
+
+/* ---------- settings, linked to the code ---------- */
+const DEF={depth:2,clues:2};const P={...DEF};
+const CTL={depth:['Depth','max_depth',1,DEEPEST,1,'How many questions in a row'],clues:['Number of clues','n_clues',2,4,2,'2 (temperature, year), or 4 (+ weather, working day)']};
+const template=p=>`import numpy as np
+
+# --- Settings (linked to the sliders) ---
+max_depth = ${p.depth}  # how many questions in a row
+n_clues = ${p.clues}    # 2 (temperature, year), or 4 (+ weather, working day)
+
+# --- Data: real days of Capital Bikeshare, Washington DC, 2011 and 2012 ---
+clues, bikes = old_days(n_clues)                   # 548 days it learns from
+hidden_clues, hidden_bikes = hidden_days(n_clues)  # 183 days, kept hidden
+# Columns: temperature (°C), year, then weather (1 clear, 2 misty,
+#          3 rain or snow) and working day (1 yes, 0 weekend or holiday)
+
+def spread(y):
+    return ((y - y.mean()) ** 2).sum()  # how far the days are from their average
+
+# --- The best question: which clue, and where to cut it ---
+def best_question(c, y):
+    best = None
+    for j in range(c.shape[1]):              # each clue
+        for cut in np.unique(c[:, j])[1:]:   # each place to cut it
+            yes = c[:, j] < cut
+            score = spread(y[yes]) + spread(y[~yes])
+            if best is None or score < best[0]:
+                best = (score, j, cut)
+    return best
+
+# --- Grow the tree: one question, then the same again on each side ---
+def grow(c, y, depth):
+    question = best_question(c, y) if depth < 15 else None
+    if question is None:                     # a leaf
+        return (y.mean(), len(y))
+    score, j, cut = question
+    yes = c[:, j] < cut
+    return (y.mean(), len(y), j, cut,
+            grow(c[yes], y[yes], depth + 1), grow(c[~yes], y[~yes], depth + 1))
+
+tree = grow(clues, bikes, 0)  # 15 questions deep, once
+
+# --- Forecast: answer at most max_depth questions, then give the average ---
+def predict(c, depth=max_depth):
+    out = []
+    for row in c:
+        node = tree
+        for _ in range(depth):
+            if len(node) == 2:               # a leaf: no more questions
+                break
+            node = node[4] if row[node[2]] < node[3] else node[5]
+        out.append(node[0])
+    return np.array(out)
+
+def error(c, y, depth=max_depth):
+    return np.abs(predict(c, depth) - y).mean()  # average gap, in bikes
+
+print("Average gap, days it learned from:", round(error(clues, bikes)), "bikes")
+print("Average gap, hidden days:", round(error(hidden_clues, hidden_bikes)), "bikes")
+
+# --- The same two gaps, for every depth from 1 to 15 ---
+errors = [(error(clues, bikes, d), error(hidden_clues, hidden_bikes, d))
+          for d in range(1, 16)]
+`;
+const code=$('code');code.value=template(P);
+const {setIn,readIn,isPlain,sync}=linkSettings({CTL,P,code,template,onInput:()=>compute()}); // common.js
+
+/* ---------- the page's own copy of the calculation (must match the Python code above) ----------
+   NumPy adds the numbers of an array by pairs, in blocks of 8 (pairwise summation). psum does exactly the same,
+   so that sums, averages and spreads are the same to the last bit, and the page and Python always pick the same question. */
+function psum(a,lo=0,n=a.length){if(n<8){let s=0;for(let i=lo;i<lo+n;i++)s+=a[i];return s}
+ if(n<=128){const r=a.slice(lo,lo+8);let i=8;for(;i<n-n%8;i+=8)for(let j=0;j<8;j++)r[j]+=a[lo+i+j];let s=((r[0]+r[1])+(r[2]+r[3]))+((r[4]+r[5])+(r[6]+r[7]));for(;i<n;i++)s+=a[lo+i];return s}
+ let n2=Math.floor(n/2);n2-=n2%8;return psum(a,lo,n2)+psum(a,lo+n2,n-n2)}
+const avg=y=>psum(y)/y.length;
+const spread=y=>{const m=avg(y);return psum(y.map(v=>(v-m)*(v-m)))};
+function bestQuestion(C,y){let best=null;const k=C[0].length;
+ for(let j=0;j<k;j++){const cuts=[...new Set(C.map(r=>r[j]))].sort((a,b)=>a-b).slice(1);
+  for(const cut of cuts){const a=[],b=[];C.forEach((r,i)=>(r[j]<cut?a:b).push(y[i]));const s=spread(a)+spread(b);if(best===null||s<best[0])best=[s,j,cut]}}
+ return best}
+/* A node is [average, number of days] for a leaf, or [average, days, clue, cut, yes, no], as in the Python code. */
+function grow(C,y,d){const q=d<DEEPEST?bestQuestion(C,y):null;if(!q)return[avg(y),y.length];const[,j,cut]=q,a=[],ay=[],b=[],by=[];
+ C.forEach((r,i)=>{if(r[j]<cut){a.push(r);ay.push(y[i])}else{b.push(r);by.push(y[i])}});
+ return[avg(y),y.length,j,cut,grow(a,ay,d+1),grow(b,by,d+1)]}
+const leafOf=(T,c,d)=>{let node=T;for(let k=0;k<d;k++){if(node.length===2)break;node=c[node[2]]<node[3]?node[4]:node[5]}return node};
+const walk=(T,c,d)=>leafOf(T,c,d)[0];
+const TREES={};                        // grown once for each number of clues
+const treeFor=n=>TREES[n]||(TREES[n]=grow(pick(OLD,n),bikesOf(OLD),0));
+function model(p){const n=p.clues,d=p.depth,T=treeFor(n),co=pick(OLD,n),ch=pick(HID,n),yo=bikesOf(OLD),yh=bikesOf(HID);
+ const pr=(C,k)=>C.map(c=>walk(T,c,k)),gap=(C,y,k)=>avg(pr(C,k).map((v,i)=>Math.abs(v-y[i])));
+ const errors=[];for(let k=1;k<=DEEPEST;k++)errors.push([gap(co,yo,k),gap(ch,yh,k)]);
+ const stairs=n===1?[GRID.map(t=>walk(T,[t],d))]:n===2?[2011,2012].map(yr=>GRID.map(t=>walk(T,[t,yr],d))):null;
+ return{n,depth:d,po:pr(co,d),ph:pr(ch,d),seen:gap(co,yo,d),unseen:gap(ch,yh,d),errors,stairs,tree:T,by:'page'}}
+const legal=p=>Number.isInteger(p.depth)&&p.depth>=0&&p.depth<=50&&Number.isInteger(p.clues)&&p.clues>=1&&p.clues<=4;
+let R=null,isPlainRun=true;
+
+/* ---------- words ---------- */
+const b0=v=>Math.round(v).toLocaleString('en');
+const pl=(n,w)=>n.toLocaleString('en')+' '+w+(n===1?'':'s');
+const temp=v=>v.toFixed(1).replace('-','−')+' °C';
+/* The question a node asks, in words. "yes" always means: clue < cut. */
+function question(j,c){if(j===0)return`Colder than ${temp(c)}?`;if(j===1&&c===2012)return'In 2011?';if(j===2&&c===2)return'A clear sky?';if(j===2&&c===3)return'No rain or snow?';
+ if(j===3&&c===1)return'A weekend or a holiday?';return`${NAMES[j]||'clue '+j} below ${c}?`}
+const dayName=s=>new Date(s+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+
+/* ---------- drawing ---------- */
+const mark=(x,y,yr,open,s=3.4)=>{const f=open?'var(--bg)':'var(--data)',st=open?'var(--data)':'var(--bg)',w=open?1.5:.8;x=x.toFixed(1);y=y.toFixed(1);
+ return yr===2012?`<rect x="${(x-s*.85).toFixed(1)}" y="${(y-s*.85).toFixed(1)}" width="${(s*1.7).toFixed(1)}" height="${(s*1.7).toFixed(1)}" transform="rotate(45 ${x} ${y})" fill="${f}" stroke="${st}" stroke-width="${w}"/>`
+  :`<circle cx="${x}" cy="${y}" r="${s}" fill="${f}" stroke="${st}" stroke-width="${w}"/>`};
+const stairPath=(X,Y,st)=>{let p='';GRID.forEach((g,i)=>{const y=Y(st[i]).toFixed(1);p+=`${X(g-.05).toFixed(1)},${y} ${X(g+.05).toFixed(1)},${y} `});return p};
+function drawFit(){const s=$('fit'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const l=50,r=44,t=14,b=42,X=lin(0,37,l,W-r),Y=lin(0,9000,H-b,t),id='fitc',hid=R.ph.length===HID.length;let h='';
+ for(const v of [0,2000,4000,6000,8000])h+=seg(l,Y(v),W-r,Y(v),'stroke="var(--line)"')+`<text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${v.toLocaleString('en')}</text>`;
+ for(const v of [0,10,20,30])h+=`<text x="${X(v)}" y="${H-b+20}" text-anchor="middle">${v}</text>`;
+ h+=`<text x="${W-r}" y="${H-4}" text-anchor="end">Temperature (°C)</text><text x="${l+4}" y="${t+2}">Bikes rented in the day</text>`;
+ h+=`<clipPath id="${id}"><rect x="${l}" y="${t}" width="${W-l-r}" height="${H-b-t}"/></clipPath><g clip-path="url(#${id})">`;
+ OLD.forEach(d=>h+=mark(X(d[1]),Y(d[5]),d[2],false));
+ if(hid)HID.forEach((d,i)=>h+=seg(X(d[1]),Y(d[5]),X(d[1]),Y(R.ph[i]),'stroke="var(--err)" stroke-width="1.5" stroke-dasharray="3 3" opacity=".8"'));
+ if(R.stairs)R.stairs.forEach(st=>h+=`<polyline fill="none" points="${stairPath(X,Y,st)}" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/>`);
+ else if(hid)HID.forEach((d,i)=>h+=seg(X(d[1])-5,Y(R.ph[i]),X(d[1])+5,Y(R.ph[i]),'stroke="var(--ink)" stroke-width="2.5"'));
+ HID.forEach(d=>h+=mark(X(d[1]),Y(d[5]),d[2],true,3.8));
+ h+='</g>';
+ if(R.stairs&&R.stairs.length===2){const k=GRID.findIndex(g=>g>36.9);R.stairs.forEach((st,i)=>h+=`<text x="${W-r+5}" y="${Y(st[k])+4}" style="fill:var(--ink);font-weight:700">${2011+i}</text>`)}
+ s.innerHTML=h;s._m={X,Y}}
+function drawErrs(){const s=$('errs'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const e=R.errors,N=e.length,l=56,r=14,t=12,b=40,hi=Math.max(1000,Math.ceil(Math.max(...e.flat())/500)*500),X=lin(1,Math.max(2,N),l,W-r),Y=lin(0,hi,H-b,t);let h='';
+ for(let v=0;v<=hi;v+=500)h+=seg(l,Y(v),W-r,Y(v),'stroke="var(--line)"')+`<text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${v.toLocaleString('en')}</text>`;
+ const k=R.depth;if(k>=1&&k<=N)h+=seg(X(k),t,X(k),H-b,'stroke="var(--ink)" stroke-width="1.5"');
+ h+=`<polyline fill="none" stroke="var(--err)" stroke-width="2" stroke-dasharray="5 4" points="${e.map((v,i)=>X(i+1).toFixed(1)+','+Y(v[0]).toFixed(1)).join(' ')}"/>`;
+ h+=`<polyline fill="none" stroke="var(--err)" stroke-width="3" stroke-linejoin="round" points="${e.map((v,i)=>X(i+1).toFixed(1)+','+Y(v[1]).toFixed(1)).join(' ')}"/>`;
+ if(k>=1&&k<=N)h+=`<circle cx="${X(k)}" cy="${Y(e[k-1][1])}" r="6" fill="var(--err)" stroke="var(--bg)" stroke-width="2"/>`;
+ for(const v of [1,5,10,15].filter(v=>v<=N))h+=`<text x="${X(v)}" y="${H-b+20}" text-anchor="middle">${v}</text>`;
+ h+=`<text x="${(l+W)/2}" y="${H-4}" text-anchor="middle">Depth: how many questions in a row</text>`;
+ s.innerHTML=h;s._k=px=>Math.max(1,Math.min(N,Math.round(1+(px-l)/(W-r-l)*(Math.max(2,N)-1))))}
+/* The tree, as nested lists: at most SHOW levels are written out, deeper questions are counted. */
+const SHOW=4;
+const count=(node,d,max)=>node.length===2||d>=max?{q:0,leaves:1,single:node[1]===1?1:0}:[count(node[4],d+1,max),count(node[5],d+1,max)].reduce((a,c)=>({q:a.q+c.q,leaves:a.leaves+c.leaves,single:a.single+c.single}),{q:1,leaves:0,single:0});
+function treeHtml(node,d,max){if(node.length===2||d>=max)return`<b>${b0(node[0])}</b> bikes <small>${pl(node[1],'day')}</small>`;
+ if(d>=SHOW)return`<span class="more">${pl(count(node,d,max).q,'more question')}, ${pl(node[1],'day')}</span>`;
+ return`<span class="q">${esc(question(node[2],node[3]))}</span> <small>${pl(node[1],'day')}</small><ul><li><i>yes</i>${treeHtml(node[4],d+1,max)}</li><li><i>no</i>${treeHtml(node[5],d+1,max)}</li></ul>`}
+function drawTree(){const T=R.tree,el=$('tree');if(!T){el.innerHTML='<li>Your code does not build its tree in the usual shape, so it cannot be drawn here.</li>';$('tsum').textContent='';return}
+ el.innerHTML='<li>'+treeHtml(T,0,R.depth)+'</li>';const c=count(T,0,R.depth);
+ $('tsum').textContent=`${pl(c.q,'question')} in all, ${pl(c.leaves,'leaf').replace('leafs','leaves')}.`+(R.depth>SHOW&&c.q>(2**SHOW-1)?` Only the first ${SHOW} levels are written out.`:'')+(c.single?` ${c.single===1?'One leaf holds':c.single+' leaves hold'} a single day: ${c.single===1?'it is':'they are'} learned by heart.`:'')}
+function words(){const e=R.errors,hid=e.map(v=>v[1]),best=Math.min(...hid),bestD=hid.indexOf(best)+1,d=R.depth,u=R.unseen;let s='';
+ if(d===0)s='With no question, the tree gives every day the same forecast: the average of all the days it learned from.';
+ else if(Math.round(u)<=Math.round(best))s=`The best depth for ${R.n} clues: ${pl(d,'question')} in a row. Fewer would miss real differences; more would start learning single days by heart.`;
+ else if(d<bestD)s=u<=best*1.1?'Close. One or two more questions would help on the hidden days.':'Too simple. A few more questions would separate days that really differ, so both gaps are large.';
+ else s=R.seen<u*.6?'It is memorising. Its leaves hold so few days that it learns their randomness: very good on the days it learned from, worse on the hidden days.':'A bit too deep: the gap on the hidden days is starting to rise.';
+ $('say').textContent=s+(isPlainRun?'':' You are looking at your own version of the code.');
+ $('nums').innerHTML=[[String(d),'questions in a row'],[b0(R.seen),'average gap, days it learned from'],[b0(u),'average gap, hidden days']].map(q=>`<div><b>${esc(q[0])}</b>${q[1]}</div>`).join('');
+ challenge(best)}
+let done1=null,done2=null;
+function challenge(best){const u=R.unseen,ok=R.depth>=1&&Math.round(u)<=Math.round(best);
+ if(ok&&R.n===2)done1=[R.depth,u];if(ok&&R.n===4)done2=[R.depth,u];
+ $('g1').className=done1?'ok':'';$('g2').className=done2?'ok':'';
+ const st=(n,dn)=>dn?`depth ${dn[0]}, ${b0(dn[1])} bikes`:R.n!==n?`set ${n} clues`:'+'+Math.round((u/best-1)*100)+'%';
+ $('g1').lastChild.textContent=st(2,done1);$('g2').lastChild.textContent=st(4,done2);
+ $('won').innerHTML=done1&&done2?`<b>You did it.</b> With 2 clues, the best tree asks ${pl(done1[0],'question')} in a row (an average gap of ${b0(done1[1])} bikes); with 4 clues, ${done2[0]} (${b0(done2[1])} bikes). More clues give the tree more useful questions to ask before it starts memorising. Like the degree in chapter 2, the depth is a <i>hyperparameter</i>: people choose it, with days the tree has never seen.`:'Both boxes need to be filled.'}
+/* Limits: any day, even one it never saw, asked to the tree grown above (the page's copy, with the current depth and clues). */
+function ask(){const n=P.clues,d=P.depth,T=treeFor(n),t=+$('askT').value,y=+$('askY').value,w=+$('askW').value,k=+$('askK').value,c=[t,y,w,k].slice(0,n);
+ let node=T,path='';for(let i=0;i<d&&node.length>2;i++){const yes=c[node[2]]<node[3];path+=`<li>${esc(question(node[2],node[3]))} <b>${yes?'yes':'no'}</b></li>`;node=yes?node[4]:node[5]}
+ $('askTo').textContent=temp(t);$('askP').textContent=b0(node[0])+' bikes';$('path').innerHTML=path;
+ const say=[];if(t<TMIN||t>TMAX)say.push(`It never learned from a day colder than ${temp(TMIN)} or warmer than ${temp(TMAX)}. Out there, it gives the forecast of the nearest leaf: the staircase stays flat.`);
+ if(y>2012)say.push('It has never seen 2013. To “In 2011?”, the answer is no, so it gives a 2012 forecast. If the service keeps growing, the tree will not notice.');
+ if(n<4&&(w!==1||k!==1))say.push('With 2 clues, the weather and the day of the week are not used: set 4 clues above.');
+ $('askSay').textContent=say.join(' ');
+ const yr=Math.min(y,2012),days=OLD.filter(r=>r[2]===yr);
+ plot($('far'),{x:[-5,45],y:[0,9000],xt:[0,10,20,30,40],yt:[0,2000,4000,6000,8000],t:days.map(r=>r[1]),d:days.map(r=>r[5]),f:v=>walk(T,[v,y,w,k].slice(0,n),d),n:1000,zone:[TMIN,TMAX],ask:t,xl:'Temperature (°C)',yl:'Bikes rented in the day'})}
+/* Hurricane Sandy: a real day that the clues cannot explain. */
+function sandy(){const i=OLD.findIndex(r=>r[0]==='2012-10-29');if(i<0)return;const n=P.clues,leaf=leafOf(treeFor(n),pick([OLD[i]],n)[0],P.depth);
+ $('sandy').textContent='On 29 October 2012, Hurricane Sandy reached Washington: offices and public transport closed, and only 22 bikes were rented. No clue says “hurricane”: to the tree, it was a rainy working day of 2012 at 18 °C. '+
+  (leaf[1]===1?`Your tree (depth ${P.depth}, ${n} clues) keeps a leaf for that day alone: it has learned the storm by heart, and will forecast 22 bikes for the next day that answers its questions the same way.`
+   :`Your tree (depth ${P.depth}, ${n} clues) puts it in a leaf with ${pl(leaf[1]-1,'other day')}, which forecasts ${b0(leaf[0])} bikes.`)}
+const draw=()=>{if(!R)return;$('fitnote').hidden=!!R.stairs;drawFit();drawTree();drawErrs();words();ask();sandy()};
+
+/* ---------- pointer: inspect a day, or choose a depth ---------- */
+const setDepth=k=>{P.depth=k;code.value=setIn(code.value,'depth',k);sync();compute()};
+$('errs').onpointerdown=e=>setDepth($('errs')._k(e.clientX-$('errs').getBoundingClientRect().left));
+$('errs').onpointermove=e=>{const k=$('errs')._k(e.clientX-$('errs').getBoundingClientRect().left),v=R&&R.errors[k-1];if(v)tip(e,`Depth ${k}<br>Hidden days: ${b0(v[1])} bikes<br>Days it learned from: ${b0(v[0])} bikes`)};
+$('errs').onpointerleave=()=>tip();
+$('fit').onpointermove=$('fit').onpointerdown=e=>{const m=$('fit')._m;if(!m||!R)return;const bx=$('fit').getBoundingClientRect(),px=e.clientX-bx.left,py=e.clientY-bx.top;let best=null,q=16**2;
+ [[OLD,R.po,0],[HID,R.ph,1]].forEach(([rows,f,h])=>rows.forEach((r,i)=>{const z=(m.X(r[1])-px)**2+(m.Y(r[5])-py)**2;if(z<q){q=z;best=[r,f[i],h]}}));if(!best)return tip();const[r,f,h]=best;
+ tip(e,`${h?'Hidden day':'Day it learned from'}<br>${esc(dayName(r[0]))}<br>${temp(r[1])}, ${WEATHER[r[3]]}, ${r[4]?'working day':'weekend or holiday'}<br>${b0(r[5])} bikes rented${f!=null?'<br>Forecast '+b0(f):''}`)};
+$('fit').onpointerleave=()=>tip();
+
+/* ---------- Python (startPython in common.js) ---------- */
+const BOOT=`
+import json, io, contextlib, traceback, warnings
+import numpy as np
+_R = np.array(_rows, dtype=float)  # temperature, year, weather, working day, bikes
+def _pick(rows, n_clues):
+    if n_clues not in (1, 2, 3, 4): raise ValueError("n_clues must be 2 or 4 (or 1 or 3)")
+    return rows[:, :n_clues].copy(), rows[:, 4].copy()
+def old_days(n_clues=2):
+    return _pick(_R[183:], n_clues)
+def hidden_days(n_clues=2):
+    return _pick(_R[:183], n_clues)
+_G = np.array(_grid, dtype=float)
+def _vals(f, c, n):
+    a = np.asarray(f(c), float).reshape(-1)
+    if a.size != n: raise ValueError("predict(c) must return one number per day")
+    return np.nan_to_num(a, nan=0.0, posinf=1e9, neginf=-1e9).clip(-1e9, 1e9).tolist()
+def _tree(t, d=0):
+    if d > 60: raise ValueError("too deep")
+    if len(t) == 2: return [float(t[0]), int(t[1])]
+    return [float(t[0]), int(t[1]), int(t[2]), float(t[3]), _tree(t[4], d + 1), _tree(t[5], d + 1)]
+def _run(src):
+    out = io.StringIO()
+    env = {"old_days": old_days, "hidden_days": hidden_days, "__name__": "__main__"}
+    try:
+        with contextlib.redirect_stdout(out), np.errstate(all="ignore"), warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            exec(compile(src, "code", "exec"), env)
+            for k in ("max_depth", "clues", "bikes", "hidden_clues", "hidden_bikes", "predict", "errors"):
+                if k not in env: raise NameError("The charts need a variable called '%s'" % k)
+            c = np.asarray(env["clues"], float); y = np.asarray(env["bikes"], float)
+            hc = np.asarray(env["hidden_clues"], float); hy = np.asarray(env["hidden_bikes"], float)
+            if not (c.ndim == 2 and 1 <= len(c) == y.size): raise ValueError("clues must be a table with one row per day, and bikes one number per day")
+            if not (hc.ndim == 2 and 1 <= len(hc) == hy.size and hc.shape[1] == c.shape[1]): raise ValueError("hidden_clues must be a table like clues, and hidden_bikes one number per hidden day")
+            f = env["predict"]
+            if not callable(f): raise TypeError("predict must be a function of a table of clues")
+            po = _vals(f, c, len(c)); ph = _vals(f, hc, len(hc))
+            n = c.shape[1]
+            stairs = ([_vals(f, _G[:, None], len(_G))] if n == 1 else
+                      [_vals(f, np.column_stack([_G, np.full(len(_G), yr)]), len(_G)) for yr in (2011, 2012)] if n == 2 else None)
+            e = np.asarray(env["errors"], float)
+            if e.ndim != 2 or e.shape[1] != 2 or not 1 <= len(e) <= 30: raise ValueError("errors must be a list of (seen, hidden) pairs, one per depth")
+            try: tree = _tree(env["tree"])
+            except Exception: tree = None
+        return json.dumps({"n": int(n), "depth": int(env["max_depth"]), "po": po, "ph": ph, "stairs": stairs, "tree": tree,
+                           "seen": float(np.abs(np.array(po) - y).mean()), "unseen": float(np.abs(np.array(ph) - hy).mean()),
+                           "errors": np.nan_to_num(e, nan=0.0).clip(0, 1e9).tolist(), "out": out.getvalue()[:4000]})
+    except SyntaxError as e:
+        return json.dumps({"error": "Line %s: %s" % (e.lineno, e.msg), "out": out.getvalue()[:4000]})
+    except BaseException as e:
+        ln = [f.lineno for f in traceback.extract_tb(e.__traceback__) if f.filename == "code"]
+        return json.dumps({"error": ("Line %s: " % ln[-1] if ln else "") + type(e).__name__ + ": " + str(e), "out": out.getvalue()[:4000]})
+`;
+let py=null,deb=0;
+const state=s=>$('state').textContent=s;
+function startPy(){py=startPython({boot:BOOT,globals:{_rows:ROWS.map(r=>r.slice(1)),_grid:GRID},state,
+ dead:()=>{$('run').disabled=true;state('Python could not load here, so edits to the code will not run. The sliders still work: the page does the same calculation itself. Try reloading, or another network.')},
+ ready:again=>{$('run').disabled=false;if(again)return state('Python is ready again.');state('Python is ready. The charts come from the code below.');runPy()},
+ stopped:()=>{const o=$('out');o.hidden=false;o.className='bad';o.textContent='Stopped after 10 seconds. Is there a loop that never ends? Python is restarting; change the code before you run it again.';$('run').textContent='Run'},
+ result:r=>{$('run').disabled=false;$('run').textContent='Run';const o=$('out');
+  o.hidden=false;o.className=r.error?'bad':'';o.textContent=(r.out||'')+(r.error?r.error+'\nThe charts still show the last run that worked.':'')||'Done. Nothing was printed.';
+  if(r.error)return;R={...r,by:'python'};isPlainRun=isPlain();draw()}})}
+function runPy(){if(!py||!py.ready)return;py.run(code.value);$('run').disabled=true;$('run').textContent='Running'}
+/* A slider move draws at once with the page's own copy of the calculation, then Python confirms it. */
+function compute(){if(!ROWS)return;if(isPlain()&&legal(P)){R=model(P);isPlainRun=true;draw()}clearTimeout(deb);deb=setTimeout(()=>{if(py&&py.ready)runPy()},250)}
+$('run').onclick=()=>{Object.assign(P,readIn(code.value));sync();runPy()};
+code.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(!$('run').disabled)$('run').click()}};
+$('reset').onclick=()=>{Object.assign(P,DEF);code.value=template(P);$('out').hidden=true;sync();compute()};
+$('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText(`# old_days() and hidden_days() are supplied by the guide. To run this elsewhere, download
+# day.csv from https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset (CC BY 4.0), then keep the next lines.
+import csv
+import numpy as np
+with open("day.csv") as f:
+    _rows = np.array([[round(float(d["temp"]) * 41, 1), 2011 + int(d["yr"]), int(d["weathersit"]),
+                       int(d["workingday"]), int(d["cnt"])] for d in csv.DictReader(f)])
+_rows = _rows[np.random.default_rng(2027).permutation(len(_rows))]  # the guide's order
+def old_days(n_clues=2):
+    return _rows[183:, :n_clues].copy(), _rows[183:, 4].copy()
+def hidden_days(n_clues=2):
+    return _rows[:183, :n_clues].copy(), _rows[:183, 4].copy()
+
+`+code.value);b.textContent='Copied'}catch(x){code.select();b.textContent='Press Ctrl or Cmd + C'}setTimeout(()=>b.textContent='Copy the code',2000)};
+
+/* ---------- prediction ---------- */
+const REPLY=['Exactly: the temperature splits the days best.','Close: the year is its second question, on both sides.',
+ 'Rain matters a lot, but it rained or snowed all day on only 21 of the 731 days: setting them apart helps too few days.',
+ 'It hardly matters, in fact: over a whole day, people ride about as much on working days as at weekends.'];
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('opts').children].forEach(c=>c.setAttribute('aria-pressed',c===b));
+ $('reply').innerHTML=esc(REPLY[+b.dataset.g])+' Now see it, with 4 clues: try depth <button data-k="1">1</button> <button data-k="2">2</button> <button data-k="3">3</button>'};
+$('reply').onclick=e=>{const v=e.target.dataset?.k;if(!v||!R)return;if(P.clues!==4){P.clues=4;code.value=setIn(code.value,'clues',4)}setDepth(+v);$('treeh').scrollIntoView({block:'center',behavior:calm?'auto':'smooth'})};
+
+/* ---------- limits: any day ---------- */
+['askT','askY','askW','askK'].forEach(i=>$(i).oninput=()=>{if(R)ask()});
+
+/* ---------- start: load the days, then draw, then start Python ---------- */
+if(innerWidth<700)$('codebox').open=false;
+sync();state('Loading the days…');
+fetch('data/bikes.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
+ ROWS=j.rows;HID=ROWS.slice(0,183);OLD=ROWS.slice(183);TMIN=Math.min(...OLD.map(r=>r[1]));TMAX=Math.max(...OLD.map(r=>r[1]));
+ const short=s=>new Date(s+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+ $('rows').innerHTML=OLD.slice(0,6).map(r=>`<tr><td>${short(r[0])}</td><td>${r[1].toFixed(1)}</td><td>${WEATHER[r[3]]}</td><td>${r[4]?'yes':'no'}</td><td>${b0(r[5])}</td></tr>`).join('');
+ R=model(P);const ro=new ResizeObserver(()=>draw());['fit','errs','far'].forEach(i=>ro.observe($(i)));draw();
+ state('Python has not started yet.');setTimeout(startPy,600)
+}).catch(x=>{state('The days could not be loaded ('+x.message+'). Try reloading the page.');$('rows').innerHTML='<tr><td colspan="5">The days could not be loaded.</td></tr>'});
+}
+</script>
 </body>
 </html>

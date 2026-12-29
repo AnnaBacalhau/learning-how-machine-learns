@@ -8,8 +8,9 @@ Author: Anna Paula Bacalhau. She talks with Claude in French; the page, the code
 - Chapter 1 (linear regression): complete, in `linear-regression.html`.
 - Chapter 2 (polynomial regression): complete, in `polynomial-regression.html`.
 - Chapter 3 (logistic regression): complete, in `logistic-regression.html`.
-- Chapters 4 to 8: "Coming soon" pages (title, question, what the chapter will cover).
-- Still to do: the beginner test of chapters 1 to 3.
+- Chapter 4 (regression tree): complete, in `regression-tree.html`.
+- Chapters 5 to 8: "Coming soon" pages (title, question, what the chapter will cover).
+- Still to do: the beginner test of chapters 1 to 4.
 
 ## Private files (ignored by git, never commit them)
 - `docs/decisions.md`: all design decisions. Read it before changing the format or writing a chapter.
@@ -21,7 +22,7 @@ This repository is meant to be **public** on GitHub (`learning-how-machine-learn
 - `index.html`: the cover (title, tagline, animation, one card per chapter, how a chapter works).
 - One page per chapter, named after the method: `linear-regression.html`, `polynomial-regression.html`, `logistic-regression.html`, `regression-tree.html`, `k-means.html`, `pca.html`, `t-sne.html`, `neural-network.html`.
 - `common.css`: styles shared by every page, including the chapter building blocks (sliders, charts, code box, challenge).
-- `common.js`: the chapter list `CH`, the chapter menu, the simulated city (`rnd`, `U`, `Z`, `makeDays`), `descend` (gradient descent for a line), `plot` (SVG charts: a line or a curve, hidden points, the true rule), `nice` and `tip`, `linkSettings` (sliders linked to lines of the Python code) and `startPython` (Pyodide in a Web Worker, stopped after 10 s).
+- `common.js`: the chapter list `CH`, the chapter menu, the simulated city (`rnd`, `U`, `Z`, `makeDays`), `descend` (gradient descent for a line), `plot` (SVG charts: a line or a curve, hidden points, the true rule; axis titles `xl`, `yl`), `nice` and `tip`, `linkSettings` (sliders linked to lines of the Python code) and `startPython` (Pyodide in a Web Worker, stopped after 10 s).
 - Each page keeps its own script and the few styles that only it uses. Plain HTML, CSS and JavaScript: no build step, no server.
 - The top bar and the footer are written in each page (no JavaScript needed to read them); the menu is filled by `common.js`.
 
@@ -62,6 +63,15 @@ This repository is meant to be **public** on GitHub (`learning-how-machine-learn
 - Mistakes are always counted by the page (`count`). The limits section uses its own two-clue page model (`R2`).
 - Challenge: lose at most 6 of the 621 real messages (`CAREFUL`) and catch the most spams among thresholds 0.01 to 0.99; step 1 with 2 clues (answer 0.86, 31% caught), step 2 with 57 (0.99, 45%). At 0.5 with 2 clues: 68 lost, 119 spams in the inbox.
 
+## How the code works (chapter 4)
+- Real data: Bike Sharing Dataset (UCI, CC BY 4.0, credited on the page and in its footer; the dataset asks to cite Fanaee-T and Gama, 2013). `data/bikes.json` is built by `tools/make_bikes.py` from the official `day.csv`: 6 columns (date, temperature in °C rounded to 0.1, year, weather 1 to 3, working day, bikes), rows shuffled once (NumPy, seed 2027). Rows 0 to 182 are the hidden days, 183 to 730 the days it learns from.
+- Settings: `max_depth` (1 to 15) and `n_clues` (2: temperature and year; 4: + weather and working day). The code accepts 1 or 3 too (the "Going further" box uses 1).
+- The reader's code grows the tree once, 15 levels deep, with plain NumPy loops (`best_question`, `grow`); `predict(c, depth)` stops after `depth` questions. A node is `(average, days)` for a leaf, or `(average, days, clue, cut, yes, no)`; "yes" means clue < cut, and cuts are values seen in the data. scikit-learn is only shown, in "The short way".
+- The page copy (`grow`, `walk`) must pick exactly the same questions as NumPy, so it adds numbers the way NumPy does (`psum`, pairwise summation in blocks of 8). With ordinary sums, two almost equal questions could swap. All 30 settings were checked identical.
+- The reader's code must define `max_depth`, `clues`, `bikes`, `hidden_clues`, `hidden_bikes`, `predict` and `errors`; `tree` is optional (without it, no diagram). `_run` evaluates `predict` on the staircase grid (`GRID`, halfway between 0.1 °C steps) when there are 1 or 2 clues.
+- The error shown is the average absolute gap in bikes; the tree itself chooses questions with squared gaps.
+- Challenge: the smallest average gap on the hidden days; step 1 with 2 clues (depth 3, 670 bikes), step 2 with 4 (depth 6, 628). At depth 2 with 2 clues: 887 and 766. Temperature alone gives a best depth of 1, which is why step 1 uses the year too.
+
 ## Test
 Playwright runs in a virtual environment of the project:
 
@@ -70,7 +80,7 @@ Playwright runs in a virtual environment of the project:
     .venv/bin/playwright install chromium
     .venv/bin/python tests/test_page.py
 
-The tests check every page: the cover, chapters 1 to 3 with the real Python (the page and Python must show the same numbers), and each "Coming soon" page (menu, internal links, no horizontal overflow at 1280 and 390 px in light and dark themes, no JavaScript error).
+The tests check every page: the cover, chapters 1 to 4 with the real Python (the page and Python must show the same numbers), and each "Coming soon" page (menu, internal links, no horizontal overflow at 1280 and 390 px in light and dark themes, no JavaScript error).
 
 ## Publish
 Address: https://apbacalhau.com/learning-how-machine-learns/ (neighbouring repository `../apbacalhau-site`, read its README). A `git push` on `main` of that repository publishes automatically on Hostinger.

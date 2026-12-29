@@ -31,9 +31,10 @@ index.html                 the cover: all eight chapters
 linear-regression.html     chapter 1 (one page per chapter, named after the method)
 polynomial-regression.html chapter 2
 logistic-regression.html   chapter 3
-regression-tree.html … neural-network.html   chapters 4 to 8, coming soon
+regression-tree.html       chapter 4
+k-means.html … neural-network.html   chapters 5 to 8, coming soon
 common.css, common.js      styles and code shared by every page
-data/                      real data (chapter 3: Spambase), rebuilt by tools/make_spambase.py
+data/                      real data, rebuilt by tools/make_spambase.py (chapter 3) and tools/make_bikes.py (chapter 4)
 fonts/                     hosted fonts (SIL Open Font License)
 tests/                     browser tests with Playwright and the real Pyodide
 tools/publish.py           copies the guide into the website repository, after the tests
@@ -54,7 +55,7 @@ python3 -m venv .venv
 The website is a separate repository (`apbacalhau-site`). `.venv/bin/python tools/publish.py` first brings every page in line with the chapter list in `common.js` (`tools/chapters.py`: cover cards, "Next chapter" links, the website's note), runs the tests, then copies the published files into it; the website is then committed and pushed from there.
 
 ## Status
-Chapters 1 to 3 are online. Chapters 4 to 8 have their page and are coming soon.
+Chapters 1 to 4 are online. Chapters 5 to 8 have their page and are coming soon.
 
 ## Licence
-By Anna Paula Bacalhau, [apbacalhau.com](https://apbacalhau.com). Text: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code: MIT, see `LICENSE`. Fonts: SIL Open Font License, see `fonts/LICENSES.txt`. Data of chapter 3: Spambase, by Mark Hopkins, Erik Reeber, George Forman and Jaap Suermondt (1999), UCI Machine Learning Repository, https://doi.org/10.24432/C53G6X, CC BY 4.0; we only shuffled the rows.
+By Anna Paula Bacalhau, [apbacalhau.com](https://apbacalhau.com). Text: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code: MIT, see `LICENSE`. Fonts: SIL Open Font License, see `fonts/LICENSES.txt`. Data of chapter 3: Spambase, by Mark Hopkins, Erik Reeber, George Forman and Jaap Suermondt (1999), UCI Machine Learning Repository, https://doi.org/10.24432/C53G6X, CC BY 4.0; we only shuffled the rows. Data of chapter 4: Bike Sharing Dataset, by Hadi Fanaee-T (2013), from Capital Bikeshare, UCI Machine Learning Repository, https://doi.org/10.24432/C5W894, CC BY 4.0 (Fanaee-T and Gama, Progress in Artificial Intelligence, 2013, https://doi.org/10.1007/s13748-013-0040-3); we kept 6 columns, turned the temperature back into °C and shuffled the rows.

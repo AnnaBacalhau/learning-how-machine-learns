@@ -9,7 +9,7 @@ const CH=[
   ['linear-regression', 'Linear regression', 'How much electricity will a city need on a cold day? Drawing the straight line that passes closest to the data.', true],
   ['polynomial-regression', 'Polynomial regression', 'The same city over a whole year. When does a flexible curve stop learning and start memorising?', true],
   ['logistic-regression', 'Logistic regression', 'Is this message spam? Predicting a yes or a no, and choosing where to draw the boundary.', true],
-  ['regression-tree', 'Regression tree', 'How many shared bikes will be needed? Learning by asking a series of simple questions.', false],
+  ['regression-tree', 'Regression tree', 'How many shared bikes will be needed? Learning by asking a series of simple questions.', true],
   ['k-means', 'K-means', 'Redraw a photo with only a few colours. Finding groups when nobody has labelled the data.', false],
   ['pca', 'PCA', 'Handwritten digits, each made of 64 numbers, summed up on 2 axes.', false],
   ['t-sne', 't-SNE', 'The same digits on a map that keeps neighbours together, and how that map can mislead you.', false],
@@ -39,17 +39,18 @@ function descend(t,d,lr,n){const m=mean(t),sd=Math.sqrt(mean(t.map(v=>(v-m)**2))
    plot(svg, o): o.x, o.y ranges; o.xt, o.yt ticks; o.t, o.d the data (blue dots).
    The model is either o.line = [slope, intercept] or o.f, a function of the temperature, drawn as a curve.
    o.sticks: error sticks to the data; o.extra: other points drawn as open circles, o.extraSticks: their error sticks (dashed).
-   o.truth: true to draw chapter 1's rule, or a function: the true rule, dotted. o.zone: [from, to] shaded "seen in training". */
+   o.truth: true to draw chapter 1's rule, or a function: the true rule, dotted. o.zone: [from, to] shaded "seen in training".
+   o.xl, o.yl: axis titles (default: temperature and demand). o.n: points used to draw o.f (default 160; more for a staircase). */
 const lin=(a,b,c,d)=>v=>c+(v-a)/(b-a)*(d-c);
 const seg=(x1,y1,x2,y2,a)=>`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" ${a}/>`;
 const cl=v=>Math.max(-1e5,Math.min(1e5,v));
 function plot(svg,o){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const l=o.bare?6:44,r=o.bare?6:14,t=14,b=o.bare?8:42,[x0,x1]=o.x,[y0,y1]=o.y,X=lin(x0,x1,l,W-r),Y=lin(y0,y1,H-b,t);let s='';
- if(!o.bare){for(const v of o.yt)s+=seg(l,Y(v),W-r,Y(v),'stroke="var(--line)"')+`<text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+ if(!o.bare){for(const v of o.yt)s+=seg(l,Y(v),W-r,Y(v),'stroke="var(--line)"')+`<text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${v.toLocaleString('en')}</text>`;
   for(const v of o.xt)s+=`<text x="${X(v)}" y="${H-b+20}" text-anchor="middle">${v}</text>`;
-  s+=`<text x="${W-r}" y="${H-4}" text-anchor="end">Temperature (°C)</text><text x="${l+4}" y="${t+2}">Demand (MW)</text>`}
+  s+=`<text x="${W-r}" y="${H-4}" text-anchor="end">${o.xl||'Temperature (°C)'}</text><text x="${l+4}" y="${t+2}">${o.yl||'Demand (MW)'}</text>`}
  if(o.zone)s=`<rect x="${X(o.zone[0])}" y="${t}" width="${X(o.zone[1])-X(o.zone[0])}" height="${H-b-t}" fill="var(--tint)"/>`+s+`<text x="${X(o.zone[0])+6}" y="${H-b-8}">seen in training</text>`;
  const L=o.line,f=o.f||(v=>L[0]*v+L[1]),id=svg.id+'c';
- const path=g=>{let p='';for(let k=0;k<=160;k++){const v=x0+(x1-x0)*k/160;p+=X(v).toFixed(1)+','+cl(Y(g(v))).toFixed(1)+' '}return p};
+ const N=o.n||160,path=g=>{let p='';for(let k=0;k<=N;k++){const v=x0+(x1-x0)*k/N;p+=X(v).toFixed(1)+','+cl(Y(g(v))).toFixed(1)+' '}return p};
  s+=`<clipPath id="${id}"><rect x="${l}" y="${t}" width="${W-l-r}" height="${H-b-t}"/></clipPath><g clip-path="url(#${id})">`;
  if(o.sticks)o.t.forEach((v,i)=>{s+=seg(X(v),cl(Y(o.d[i])),X(v),cl(Y(f(v))),`stroke="var(--err)" stroke-width="${o.bare?2.5:1.5}" opacity="${o.bare?.85:.6}"`)});
  if(o.extraSticks)(o.extra||[]).forEach(q=>{s+=seg(X(q[0]),cl(Y(q[1])),X(q[0]),cl(Y(f(q[0]))),'stroke="var(--err)" stroke-width="1.5" stroke-dasharray="3 3" opacity=".7"')});
