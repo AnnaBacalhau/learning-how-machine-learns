@@ -233,13 +233,15 @@ def test_logistic_regression(browser, base):
           "spam folder: 68 of 621" in text("out") and "inbox: 119 of 379" in text("out"))
 
     def settings(threshold, steps, clues):
-        page.evaluate("""([t, n, c]) => {
-          for (const [key, v] of [['threshold', t], ['steps', n], ['clues', c]]) {
+        page.evaluate("""([t, n]) => {
+          for (const [key, v] of [['threshold', t], ['steps', n]]) {
             const s = document.querySelector(`#experiment [data-ctl=${key}] input`);
-            s.value = v; s.dispatchEvent(new Event('input')) } }""", [threshold, steps, clues])
+            s.value = v; s.dispatchEvent(new Event('input')) } }""", [threshold, steps])
+        if clues:
+            page.click("#use2" if clues == 2 else "#use57")
         before = text("cm")
         page.wait_for_timeout(2000)
-        check(f"chapter 3: the page and Python agree (threshold {threshold}, {steps} steps, {clues} clues)", before == text("cm"))
+        check(f"chapter 3: the page and Python agree (threshold {threshold}, {steps} steps, {clues or 'chosen'} clues)", before == text("cm"))
 
     settings(0.05, 300, 2)
     check("chapter 3: a low threshold is strict", "strict" in text("say"))
@@ -258,6 +260,28 @@ def test_logistic_regression(browser, base):
 
     page.click("#calmSpam")
     check("chapter 3: a careful spammer reaches the inbox", text("askSay").startswith("Inbox"))
+
+    # Choosing other clues with the checkboxes: the code follows, and the map adapts to any pair.
+    settings(0.5, 300, 2)
+    page.check("#picklist input[value='free']")
+    page.wait_for_timeout(300)
+    check("chapter 3: a ticked clue is written into the code", 'chosen = ["!", "capitals_longest", "free"]' in page.input_value("#code"))
+    check("chapter 3: with 3 clues, no map but a note", page.is_hidden("#mapbox") and "3 dimensions" in text("nomap"))
+    page.check("#picklist input[value='$']")
+    page.uncheck("#picklist input[value='!']")
+    page.uncheck("#picklist input[value='capitals_longest']")
+    settings(0.5, 300, None)
+    check("chapter 3: any pair of clues gets its own map", page.is_visible("#mapbox") and "“free” (% of words)" in page.text_content("#map")
+          and "“$” (% of characters)" in page.text_content("#map"))
+    page.check("#pickall")
+    page.wait_for_timeout(300)
+    check("chapter 3: 'All 57 clues' writes chosen = \"all\"", 'chosen = "all"' in page.input_value("#code"))
+    page.fill("#code", page.input_value("#code").replace('chosen = "all"', 'chosen = ["free", "fre"]', 1))
+    page.click("#run")
+    page.wait_for_function("document.getElementById('out').className === 'bad'")
+    check("chapter 3: an unknown clue is explained", "Unknown clue 'fre'" in text("out"))
+    page.click("#reset")
+    page.wait_for_timeout(1500)
 
     page.fill("#code", page.input_value("#code").replace("np.log10", "np.logten", 1))
     page.click("#run")

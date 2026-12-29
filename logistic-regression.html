@@ -20,6 +20,9 @@
 .short{margin-top:24px;border-top:1px solid var(--line)}.short pre{margin:0 0 14px;padding:14px 16px;background:var(--bg);border-radius:8px;font-size:15px;overflow-x:auto}
 .nomap{margin:0;padding:28px 20px;border:2px dashed var(--line);border-radius:8px;color:var(--soft);max-width:none}
 .credit{color:var(--soft);font-size:15px;margin-top:10px}
+.pick{border:0;margin:0 0 16px;padding:0}.pick legend{font-weight:700;padding:0;margin-bottom:6px}.pick label{display:flex;align-items:center;gap:8px;min-height:34px;font-size:15px;line-height:1.25}
+.pick input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--ink);cursor:pointer}.pick .all{font-weight:700;border-bottom:1px solid var(--line);margin-bottom:4px;padding-bottom:4px}
+#picklist{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.pick small{display:block;color:var(--soft);font-size:14px;line-height:1.4;margin-top:6px}
 </style>
 </head>
 <body data-chapter="logistic-regression">
@@ -76,7 +79,7 @@
     <div>
       <p>From this chapter on, the data are <b>real</b>. Spambase is a classic collection of 4,601 e-mails gathered at Hewlett-Packard Labs in 1999; 39% of them are spam. The spams were set aside by the e-mail administrator and by people who received them; the real messages are the researchers' own work and personal e-mails.</p>
       <p>The texts are not included, only <b>57 clues</b> measured on each e-mail: how often 48 words appear (“free”, “money”, “meeting”…), how often 6 characters appear (“!”, “$”…), and 3 measures of CAPITALS. So nothing private can be read.</p>
-      <p>We start with <b>two clues</b>: the share of “!” among the characters, and the longest run of capitals in a row. The machine learns from <b>3,601 old e-mails</b>; we count its mistakes on <b>1,000 new ones</b> that it has never seen.</p>
+      <p>We start with <b>two clues</b>: the share of “!” among the characters, and the longest run of capitals in a row. Then you can tick other clues, or all 57. The machine learns from <b>3,601 old e-mails</b>; we count its mistakes on <b>1,000 new ones</b> that it has never seen.</p>
     </div>
     <div><table><thead><tr><th>E-mail</th><th>“!” (% of characters)</th><th>Longest run of capitals</th><th>Answer</th></tr></thead><tbody id="rows"><tr><td colspan="4">Loading the e-mails…</td></tr></tbody></table>
     <p class="credit">The first six old e-mails. Data: Spambase, by Mark Hopkins, Erik Reeber, George Forman and Jaap Suermondt (1999), <a href="https://doi.org/10.24432/C53G6X">UCI Machine Learning Repository</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We only shuffled the rows.</p></div>
@@ -95,7 +98,9 @@
 
   <div class="lab">
     <div>
-      <div data-ctl="threshold"></div><div data-ctl="steps"></div><div data-ctl="clues"></div>
+      <div data-ctl="threshold"></div><div data-ctl="steps"></div>
+      <fieldset class="pick"><legend>Clues</legend><label class="all"><input type="checkbox" id="pickall"> All 57 clues</label><div id="picklist"></div>
+        <small>The clues the filter may use. With exactly 2, the map shows the boundary.</small></fieldset>
       <div class="btns"><button id="reset">Reset</button></div>
     </div>
     <div class="charts">
@@ -107,7 +112,7 @@
         <p style="color:var(--soft);font-size:14px;margin:6px 0 0">Right of the line: the spam folder. Click the chart to move the threshold.</p></div>
       <div id="mapbox"><h3 id="maph">The boundary between the inbox and the spam folder</h3><svg id="map" role="img" aria-labelledby="maph"></svg>
         <p class="key"><span><span class="dot"></span>real message</span><span><span class="dia"></span>spam</span><span><span class="zone"></span>sent to the spam folder</span><span><span class="ring"></span>a mistake</span></p></div>
-      <p class="nomap" id="nomap" hidden>With 57 clues, the boundary lives in 57 dimensions: no map can draw it. The table and the probabilities above still show how well it sorts.</p>
+      <p class="nomap" id="nomap" hidden></p>
       <p class="say" id="say" aria-live="polite"></p>
     </div>
   </div>
@@ -170,13 +175,14 @@ p = model.predict_proba(rescale(new_clues))[:, 1]</code></pre>
       <p>A spam in the inbox is annoying. A real message lost in the spam folder can be serious: a job offer, a message from a doctor. On real e-mails, losing none at all is impossible: some real messages look exactly like spam.</p>
       <p><b>Step 1.</b> With 2 clues, lose at most 6 of the 621 real messages (1%), and catch as many spams as possible.</p>
       <p><b>Step 2.</b> Do the same with all 57 clues. How many more spams does a careful filter catch?</p>
-      <div data-ctl="threshold"></div><div data-ctl="clues"></div>
+      <div data-ctl="threshold"></div>
+      <div class="btns"><button id="use2">Step 1: “!” and capitals</button><button id="use57">Step 2: all 57 clues</button></div>
     </div>
     <div>
       <ul class="goal"><li id="g1"><span>Step 1: careful, with 2 clues</span><b></b></li><li id="g2"><span>Step 2: careful, with 57 clues</span><b></b></li></ul>
       <p id="won" aria-live="polite"></p>
       <details><summary>Give me a hint</summary><p>Raise the threshold until no more than 6 real messages are lost, then lower it again one notch at a time while it stays at 6 or fewer. With 57 clues, the answer is very close to 1.</p></details>
-      <details><summary>Going further</summary><p>Set the steps to 0, then 10, then 1000. The boundary turns and settles; after a few hundred steps it barely moves. In the code, the 57 clues are in the order of <a href="https://archive.ics.uci.edu/dataset/94/spambase">Spambase's description</a>: try to pick your own small set.</p></details>
+      <details><summary>Going further</summary><p>Tick other clues. Which pair sorts best: “free” and “$”, or “!” and capitals? With five well-chosen clues, how close do you get to the 57? Tick “hp” or “george”: they mean “real message” only in this company. In the code, <code>chosen</code> accepts any of the 57 clues of <a href="https://archive.ics.uci.edu/dataset/94/spambase">Spambase's description</a>, written without “word_freq_” or “char_freq_”: "make", "3d", "#"…</p><p>Set the steps to 0, then 10, then 1000. The boundary turns and settles; after a few hundred steps it barely moves.</p></details>
     </div>
   </div>
 </div></section>
@@ -205,31 +211,52 @@ p = model.predict_proba(rescale(new_clues))[:, 1]</code></pre>
 /* ---------- the real e-mails: data/spambase.json, built by tools/make_spambase.py ----------
    Each row: the 57 clues of Spambase, then 1 if spam. Rows 0..999 are the new e-mails, 1000..4600 the old ones.
    Python receives the same rows (old_messages, new_messages in BOOT), so both sides use exactly the same data. */
-const TWO=[51,55];                     // "!" (% of characters) and the longest run of capitals
-const pick=(rows,n)=>rows.map(r=>n===2?TWO.map(j=>r[j]):r.slice(0,57));
+const ALL=Array.from({length:57},(_,j)=>j);
+const pick=(rows,cols)=>rows.map(r=>cols.map(j=>r[j]));
+/* The clues, by the short names used in the code: the word ("free"), the character ("!"), or capitals_average, _longest, _total. */
+let NAMES=[];
+const shortName=n=>n.replace('word_freq_','').replace('char_freq_','').replace('capital_run_length_','capitals_');
+const SHORT=['!','capitals_longest','$','capitals_total','free','money','remove','your','000','business','credit','hp','george','meeting'];
+const DEFAULT_CHOSEN=['!','capitals_longest'];  // step 1: "!" (% of characters) and the longest run of capitals
+const colsOf=ch=>ch==='all'?ALL:Array.isArray(ch)&&ch.length&&ch.every(n=>NAMES.includes(n))&&new Set(ch).size===ch.length?ch.map(n=>NAMES.indexOf(n)):null;
+const kind=j=>j<48?'word':j<54?'char':'caps';
+const CAPS={capitals_average:['Capitals: average run','Average run of capitals'],capitals_longest:['Capitals: longest run','Longest run of capitals'],capitals_total:['Capitals: total','Total number of capitals']};
+const label=j=>kind(j)==='caps'?CAPS[NAMES[j]][0]:`“${NAMES[j]}”`;
+const title=j=>kind(j)==='caps'?CAPS[NAMES[j]][1]:`“${NAMES[j]}” (% of ${kind(j)==='word'?'words':'characters'})`;
 const sig=z=>1/(1+Math.exp(-z)),LR=0.5,CAREFUL=6;
-/* The map's axes are squashed: u = log10(1 + "!"), v = log10(1 + capitals). The grid covers them, to draw the boundary. */
-const UMAX=Math.log10(1+10),VMIN=Math.log10(2),VMAX=Math.log10(1+3000),NU=57,NV=41;
-const GU=Array.from({length:NU},(_,i)=>i*UMAX/(NU-1)),GV=Array.from({length:NV},(_,j)=>VMIN+j*(VMAX-VMIN)/(NV-1));
+/* The map's axes are squashed: log10(1 + clue). Each clue's axis goes from its smallest value to a round value above 99% of the
+   e-mails ("!" and the capitals keep the axes of step 1). The grid covers the two axes, to draw the boundary. Python builds the same grid. */
+const NU=57,NV=41;let LO=[],HI=[],TK=[];
+const UP=[.5,1,2,3,5,10,20,30,50,100,200,300,500,1000,2000,3000,5000,10000,20000];
+function setAxes(){LO=ALL.map(j=>squash(Math.min(...ROWS.map(r=>r[j]))));
+ HI=ALL.map(j=>{const v=ROWS.map(r=>r[j]).sort((a,b)=>a-b)[Math.floor(.99*(ROWS.length-1))];return squash(UP.find(u=>u>=v)??v)});
+ HI[51]=Math.log10(1+10);HI[55]=Math.log10(1+3000);
+ TK=ALL.map(j=>j===51?[0,1,3,10]:j===55?[1,10,100,1000]:[0,.1,.3,1,3,10,30,100,300,1000,3000,10000].filter(v=>squash(v)>=LO[j]-1e-9&&squash(v)<=HI[j]+1e-9))}
+const axes=cols=>{const[a,b]=cols;return{cols,lo:[LO[a],LO[b]],hi:[HI[a],HI[b]],
+ gu:Array.from({length:NU},(_,i)=>LO[a]+i*(HI[a]-LO[a])/(NU-1)),gv:Array.from({length:NV},(_,j)=>LO[b]+j*(HI[b]-LO[b])/(NV-1))}};
 let ROWS=null,OLD=null,NEW=null;
 
 /* ---------- settings, linked to the code ---------- */
-const DEF={threshold:.5,steps:300,clues:2};const P={...DEF};
-const CTL={threshold:['Threshold','threshold',.01,.99,.01,'From what probability an e-mail goes to the spam folder'],steps:['Number of steps','n_steps',0,1000,10,'How long the machine learns'],
- clues:['Number of clues','n_clues',2,57,55,'2 clues, or all 57']};
+const DEF={threshold:.5,steps:300,chosen:DEFAULT_CHOSEN};const P={...DEF,chosen:[...DEFAULT_CHOSEN]};
+const CTL={threshold:['Threshold','threshold',.01,.99,.01,'From what probability an e-mail goes to the spam folder'],steps:['Number of steps','n_steps',0,1000,10,'How long the machine learns']};
 const fmt=(k,v)=>k==='threshold'?(+v).toFixed(2):String(v);
-const template=p=>`import numpy as np
+/* The clues are a list in the code: chosen = ["!", "capitals_longest"], or chosen = "all". The checkboxes read and write that line. */
+const fmtChosen=c=>c==='all'?'"all"':'['+c.map(n=>JSON.stringify(n)).join(', ')+']';
+const CHOSEN_RE=/^(chosen\s*=\s*)(\[[^\]\n]*\]|"all"|'all')/m;
+const readChosen=src=>{const m=src.match(CHOSEN_RE);if(!m)return null;if(/^["']all["']$/.test(m[2]))return'all';return[...m[2].matchAll(/"([^"]*)"|'([^']*)'/g)].map(q=>q[1]??q[2])};
+const setChosen=(src,c)=>src.replace(CHOSEN_RE,(m,a)=>a+fmtChosen(c));
+const template=p=>{const ch=p.chosen??readChosen(code.value)??P.chosen;return `import numpy as np
 
 # --- Settings (linked to the sliders) ---
 threshold = ${fmt('threshold',p.threshold)}
 n_steps = ${p.steps}
-n_clues = ${p.clues}  # 2, or all 57
+chosen = ${fmtChosen(ch)}  # tick the clues on the page, or "all" for the 57
 
 # --- Data: real e-mails (Spambase, 1999); is_spam: 1 = spam, 0 = real ---
-clues, is_spam = old_messages(n_clues)          # 3,601 e-mails, sorted by people
-new_clues, new_spam = new_messages(n_clues)     # 1,000 new ones, never seen
-# With 2 clues: column 0 = share of "!" among the characters (%),
-#               column 1 = longest run of CAPITALS in a row
+clues, is_spam = old_messages(chosen)          # 3,601 e-mails, sorted by people
+new_clues, new_spam = new_messages(chosen)     # 1,000 new ones, never seen
+# One column per clue: how often a word or a character appears (%),
+# or a measure of the runs of CAPITALS
 
 # --- Squash the large values, then rescale to mean 0 and spread 1 ---
 def squash(c):
@@ -244,7 +271,7 @@ def probability(score):
 
 # --- Learn the weights, with small steps ---
 x = rescale(clues)
-weights = np.zeros(n_clues)
+weights = np.zeros(clues.shape[1])  # one weight per clue
 bias = 0.0
 learning_rate = 0.5
 for step in range(n_steps):
@@ -262,24 +289,24 @@ lost = np.sum(to_spam & (new_spam == 0))     # real messages in the spam folder
 missed = np.sum(~to_spam & (new_spam == 1))  # spams left in the inbox
 print("Real messages lost in the spam folder:", lost, "of", np.sum(new_spam == 0))
 print("Spams left in the inbox:", missed, "of", np.sum(new_spam == 1))
-`;
+`};
 const code=$('code');code.value=template(P);
 const {setIn,readIn,isPlain,sync}=linkSettings({CTL,P,code,template,fmt,onInput:()=>compute()}); // common.js
 
 /* ---------- the page's own copy of the calculation (must match the Python code above) ---------- */
 const squash=c=>Math.log10(1+c);
-const prep={};                         // for 2 and 57 clues: centre, spread and the rescaled old e-mails, computed once
-function prepared(n){if(prep[n])return prep[n];const C=pick(OLD,n).map(r=>r.map(squash)),k=n;
+const prep={};                         // for each set of clues: centre, spread and the rescaled old e-mails, computed once
+function prepared(cols){const key=cols.join(',');if(prep[key])return prep[key];const C=pick(OLD,cols).map(r=>r.map(squash)),k=cols.length;
  const centre=[],spread=[];for(let j=0;j<k;j++){const col=C.map(r=>r[j]),m=mean(col);centre.push(m);spread.push(Math.sqrt(mean(col.map(v=>(v-m)**2))))}
- const X=C.map(r=>r.map((v,j)=>(v-centre[j])/spread[j])),Y=OLD.map(r=>r[57]);return prep[n]={centre,spread,X,Y}}
-function learn(n,steps){const{centre,spread,X,Y}=prepared(n),m=X.length,w=new Array(n).fill(0),g=new Array(n);let b=0;
+ const X=C.map(r=>r.map((v,j)=>(v-centre[j])/spread[j])),Y=OLD.map(r=>r[57]);return prep[key]={centre,spread,X,Y}}
+function learn(cols,steps){const n=cols.length,{centre,spread,X,Y}=prepared(cols),m=X.length,w=new Array(n).fill(0),g=new Array(n);let b=0;
  for(let k=0;k<steps;k++){g.fill(0);let gb=0;for(let i=0;i<m;i++){const x=X[i];let z=b;for(let j=0;j<n;j++)z+=x[j]*w[j];const e=sig(z)-Y[i];for(let j=0;j<n;j++)g[j]+=x[j]*e;gb+=e}
   for(let j=0;j<n;j++)w[j]-=LR*g[j]/m;b-=LR*(gb/m)}
  return c=>{let z=b;for(let j=0;j<n;j++)z+=(squash(c[j])-centre[j])/spread[j]*w[j];return sig(z)}}
 const raw=(u,v)=>[10**u-1,10**v-1];
-function model(p){const f=learn(p.clues,p.steps),c=pick(NEW,p.clues);
- return{c2:pick(NEW,2),s:NEW.map(r=>r[57]),p:c.map(f),grid:p.clues===2?GV.flatMap(v=>GU.map(u=>f(raw(u,v)))):null,th:p.threshold,n:p.clues,by:'page'}}
-const legal=p=>Number.isInteger(p.steps)&&p.steps>=0&&p.steps<=5000&&p.threshold>0&&p.threshold<1&&(p.clues===2||p.clues===57);
+function model(p){const cols=colsOf(p.chosen),f=learn(cols,p.steps),ax=cols.length===2?axes(cols):null;
+ return{cols,ax,s:NEW.map(r=>r[57]),p:pick(NEW,cols).map(f),grid:ax?ax.gv.flatMap(v=>ax.gu.map(u=>f(raw(u,v)))):null,th:p.threshold,n:cols.length,by:'page'}}
+const legal=p=>Number.isInteger(p.steps)&&p.steps>=0&&p.steps<=5000&&p.threshold>0&&p.threshold<1&&colsOf(p.chosen)!==null;
 let R=null,isPlainRun=true;
 
 /* Counting mistakes at threshold t: lost = real messages sent to the spam folder, missed = spams left in the inbox. */
@@ -288,26 +315,28 @@ const TH=Array.from({length:99},(_,i)=>(i+1)/100);
 /* The most spams caught among the thresholds (0.01 … 0.99) that lose at most CAREFUL real messages. */
 const bestCaught=r=>{const ok=TH.map(t=>count(r,t)).filter(q=>q.lost<=CAREFUL);return ok.length?Math.max(...ok.map(q=>q.d)):null};
 /* The probability anywhere on the map (in squashed units), read from the grid. */
-const probAt=(r,u,v)=>{const qi=Math.max(0,Math.min(NU-1.001,u/UMAX*(NU-1))),qj=Math.max(0,Math.min(NV-1.001,(v-VMIN)/(VMAX-VMIN)*(NV-1))),i=Math.floor(qi),j=Math.floor(qj),a=qi-i,b=qj-j,G=(jj,ii)=>r.grid[jj*NU+ii];
+const probAt=(r,u,v)=>{const A=r.ax,qi=Math.max(0,Math.min(NU-1.001,(u-A.lo[0])/(A.hi[0]-A.lo[0])*(NU-1))),qj=Math.max(0,Math.min(NV-1.001,(v-A.lo[1])/(A.hi[1]-A.lo[1])*(NV-1))),i=Math.floor(qi),j=Math.floor(qj),a=qi-i,b=qj-j,G=(jj,ii)=>r.grid[jj*NU+ii];
  return(G(j,i)*(1-a)+G(j,i+1)*a)*(1-b)+(G(j+1,i)*(1-a)+G(j+1,i+1)*a)*b};
 
 /* ---------- drawing ---------- */
 const th=()=>R.th??P.threshold;
 const f2=v=>v.toFixed(2);
 /* The plane of the two clues (squashed axes): shaded spam folder, the boundary (probability = threshold), the new e-mails. */
-function drawMap(svg,r,o={}){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!r.grid)return;const l=50,rt=14,t=14,b=42,X=lin(0,UMAX,l,W-rt),Yv=lin(VMIN,VMAX,H-b,t),T=o.t??th(),g=r.grid,id=svg.id+'c';let s='';
- for(const c of [1,10,100,1000])s+=seg(l,Yv(squash(c)),W-rt,Yv(squash(c)),'stroke="var(--line)"')+`<text x="${l-8}" y="${Yv(squash(c))+4}" text-anchor="end">${c.toLocaleString('en')}</text>`;
- for(const c of [0,1,3,10])s+=`<text x="${X(squash(c))}" y="${H-b+20}" text-anchor="middle">${c}</text>`;
- s+=`<text x="${W-rt}" y="${H-4}" text-anchor="end">“!” (% of characters)</text><text x="${l+4}" y="${t+2}">Longest run of capitals</text>`;
+function drawMap(svg,r,o={}){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!r.grid||!r.ax)return;const AX=r.ax,[ca,cb]=AX.cols,GU=AX.gu,GV=AX.gv,l=50,rt=14,t=14,b=42,X=lin(AX.lo[0],AX.hi[0],l,W-rt),Yv=lin(AX.lo[1],AX.hi[1],H-b,t),T=o.t??th(),g=r.grid,id=svg.id+'c';let s='';
+ /* Ticks: round values of the clue, skipped when too close to the previous one. */
+ const fit=(ts,f,gap)=>{const k=[];for(const v of ts){const q=f(squash(v));if(!k.length||Math.abs(q-k[k.length-1][1])>=gap)k.push([v,q])}return k};
+ for(const [c,y] of fit(TK[cb],Yv,22).filter(q=>q[1]>t+14))s+=seg(l,y,W-rt,y,'stroke="var(--line)"')+`<text x="${l-8}" y="${y+4}" text-anchor="end">${c.toLocaleString('en')}</text>`;
+ for(const [c,x] of fit(TK[ca],X,34))s+=`<text x="${x}" y="${H-b+20}" text-anchor="middle">${c.toLocaleString('en')}</text>`;
+ s+=`<text x="${W-rt}" y="${H-4}" text-anchor="end">${esc(title(ca))}</text><text x="${l+4}" y="${t+2}">${esc(title(cb))}</text>`;
  s+=`<clipPath id="${id}"><rect x="${l}" y="${t}" width="${W-l-rt}" height="${H-b-t}"/></clipPath><g clip-path="url(#${id})">`;
- const cw=X(GU[1])-X(0),ch=Yv(GV[0])-Yv(GV[1]);
+ const cw=X(GU[1])-X(GU[0]),ch=Yv(GV[0])-Yv(GV[1]);
  for(let j=0;j<NV-1;j++){let i=0;const on=k=>(g[j*NU+k]+g[j*NU+k+1]+g[(j+1)*NU+k]+g[(j+1)*NU+k+1])/4>=T;while(i<NU-1){if(!on(i)){i++;continue}let e=i;while(e<NU-1&&on(e))e++;
   s+=`<rect x="${X(GU[i]).toFixed(1)}" y="${(Yv(GV[j+1])-.5).toFixed(1)}" width="${(cw*(e-i)+.5).toFixed(1)}" height="${(ch+1).toFixed(1)}" fill="var(--line)"/>`;i=e}}
  let pth='';for(let j=0;j<NV-1;j++)for(let i=0;i<NU-1;i++){const v=[g[j*NU+i],g[j*NU+i+1],g[(j+1)*NU+i+1],g[(j+1)*NU+i]].map(q=>q-T),c=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]],pts=[];
-  for(let k=0;k<4;k++){const a=v[k],z=v[(k+1)%4];if((a<0)!==(z<0)){const q=a/(a-z),A=c[k],B=c[(k+1)%4],ii=A[0]+(B[0]-A[0])*q,jj=A[1]+(B[1]-A[1])*q;pts.push([ii*UMAX/(NU-1),VMIN+jj*(VMAX-VMIN)/(NV-1)])}}
+  for(let k=0;k<4;k++){const a=v[k],z=v[(k+1)%4];if((a<0)!==(z<0)){const q=a/(a-z),A=c[k],B=c[(k+1)%4],ii=A[0]+(B[0]-A[0])*q,jj=A[1]+(B[1]-A[1])*q;pts.push([AX.lo[0]+ii*(AX.hi[0]-AX.lo[0])/(NU-1),AX.lo[1]+jj*(AX.hi[1]-AX.lo[1])/(NV-1)])}}
   for(let k=0;k+1<pts.length;k+=2)pth+=`M${X(pts[k][0]).toFixed(1)},${Yv(pts[k][1]).toFixed(1)}L${X(pts[k+1][0]).toFixed(1)},${Yv(pts[k+1][1]).toFixed(1)}`}
  s+=`<path d="${pth}" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/>`;
- r.c2.forEach((c,i)=>{const x=X(squash(c[0])),y=Yv(squash(c[1])),wrong=(r.p[i]>=T)!==!!r.s[i];
+ pick(NEW,AX.cols).forEach((c,i)=>{const x=X(squash(c[0])),y=Yv(squash(c[1])),wrong=(r.p[i]>=T)!==!!r.s[i];
   if(wrong)s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.5" fill="none" stroke="var(--err)" stroke-width="1.8"/>`;
   s+=r.s[i]?`<rect x="${(x-3).toFixed(1)}" y="${(y-3).toFixed(1)}" width="6" height="6" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})" fill="var(--data)" stroke="var(--bg)" stroke-width=".8"/>`
    :`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="var(--data)" stroke="var(--bg)" stroke-width="1"/>`});
@@ -342,43 +371,61 @@ function words(){const T=th(),q=count(R,T),best=bestCaught(R),nr=q.a+q.lost,ns=q
  challenge(q,best,ns)}
 let done1=null,done2=null;
 function challenge(q,best,ns){const trained=P.steps>=100||!isPlainRun,ok=trained&&q.lost<=CAREFUL&&best!==null&&q.d>=best,pc=Math.round(100*q.d/ns);
- if(ok&&R.n===2)done1=pc;if(ok&&R.n===57)done2=pc;
+ const isTwo=!!R.cols&&R.cols.length===2&&[...R.cols].sort((a,b)=>a-b).join()==='51,55',isAll=R.n===57;
+ if(ok&&isTwo)done1=pc;if(ok&&isAll)done2=pc;
  $('g1').className=done1!==null?'ok':'';$('g2').className=done2!==null?'ok':'';
- const st=(n,d)=>d!==null?d+'% caught':!trained?'train it first':R.n!==n?'set '+n+' clues':q.lost>CAREFUL?q.lost+' lost':pc+'% caught, not yet the most';
- $('g1').lastChild.textContent=st(2,done1);$('g2').lastChild.textContent=st(57,done2);
+ const st=(mine,need,d)=>d!==null?d+'% caught':!trained?'train it first':!mine?need:q.lost>CAREFUL?q.lost+' lost':pc+'% caught, not yet the most';
+ $('g1').lastChild.textContent=st(isTwo,'choose “!” and capitals only',done1);$('g2').lastChild.textContent=st(isAll,'choose all 57 clues',done2);
  $('won').innerHTML=done1!==null&&done2!==null?`<b>You did it.</b> A careful filter catches ${done1}% of the spams with 2 clues, and ${done2}% with 57. Being careful has a price, and more clues lower it. The best threshold depends on what each mistake costs, not on the number 0.5.`:'Both boxes need to be filled.'}
 /* Limits: your own e-mail, judged by the two-clue filter trained with the current number of steps. */
 let R2=null;
-function ask(){if(!R2||R2.steps!==P.steps)R2={...model({...P,clues:2}),steps:P.steps};const e=+$('askE').value,c=+$('askC').value,u=squash(e),v=squash(c),p=probAt(R2,u,v),T=P.threshold;
+function ask(){if(!R2||R2.steps!==P.steps)R2={...model({...P,chosen:DEFAULT_CHOSEN}),steps:P.steps};const e=+$('askE').value,c=+$('askC').value,u=squash(e),v=squash(c),p=probAt(R2,u,v),T=P.threshold;
  $('askEo').textContent=e.toFixed(1);$('askCo').textContent=c;$('askP').textContent=f2(p);
  $('askSay').textContent=(p>=T?'Spam folder.':'Inbox.')+(e<=.2&&c<=6?' With no “!” and few capitals, the filter cannot tell a careful spammer from a colleague.':'');
  drawMap($('far'),R2,{ask:[u,v],t:T})}
-const draw=()=>{if(!R)return;drawS();drawStrip();$('mapbox').hidden=!R.grid;$('nomap').hidden=!!R.grid;if(R.grid)drawMap($('map'),R);words();ask()};
+const draw=()=>{if(!R)return;drawS();drawStrip();$('mapbox').hidden=!R.grid;$('nomap').hidden=!!R.grid;
+ $('nomap').textContent=R.n===1?'With a single clue there is no map: the filter only compares that clue with a limit. The table and the probabilities above still show how well it sorts.':`With ${R.n} clues, the boundary lives in ${R.n} dimensions: no map can draw it. The table and the probabilities above still show how well it sorts.`;if(R.grid)drawMap($('map'),R);words();ask()};
 
 /* ---------- pointer: inspect an e-mail, or move the threshold ---------- */
 const setTh=t=>{P.threshold=t;code.value=setIn(code.value,'threshold',t);sync();compute()};
 $('strip').onpointerdown=e=>{if(R)setTh($('strip')._t(e.clientX-$('strip').getBoundingClientRect().left))};
 $('strip').onpointermove=e=>{if(!R||!$('strip')._t)return;const t=$('strip')._t(e.clientX-$('strip').getBoundingClientRect().left),q=count(R,t);tip(e,`Threshold ${f2(t)}<br>Real messages lost: ${q.lost}<br>Spams in the inbox: ${q.missed}`)};
 $('strip').onpointerleave=()=>tip();
-for(const id of ['map','far']){const s=$(id);s.onpointermove=s.onpointerdown=e=>{const m=s._m;if(!m)return;const r=m.r,bx=s.getBoundingClientRect(),px=e.clientX-bx.left,py=e.clientY-bx.top;let k=-1,q=16**2;
- r.c2.forEach((c,i)=>{const z=(m.X(squash(c[0]))-px)**2+(m.Yv(squash(c[1]))-py)**2;if(z<q){q=z;k=i}});if(k<0)return tip();
- tip(e,`${r.s[k]?'Spam':'Real message'}<br>“!”: ${r.c2[k][0]}% of characters<br>Longest run of capitals: ${r.c2[k][1]}<br>Probability of spam ${f2(r.p[k])}`)};s.onpointerleave=()=>tip()}
+for(const id of ['map','far']){const s=$(id);s.onpointermove=s.onpointerdown=e=>{const m=s._m;if(!m||!m.r.ax)return;const r=m.r,cols=r.ax.cols,c2=pick(NEW,cols),bx=s.getBoundingClientRect(),px=e.clientX-bx.left,py=e.clientY-bx.top;let k=-1,q=16**2;
+ c2.forEach((c,i)=>{const z=(m.X(squash(c[0]))-px)**2+(m.Yv(squash(c[1]))-py)**2;if(z<q){q=z;k=i}});if(k<0)return tip();
+ tip(e,`${r.s[k]?'Spam':'Real message'}<br>${cols.map((j,i)=>esc(title(j))+': '+c2[k][i]).join('<br>')}<br>Probability of spam ${f2(r.p[k])}`)};s.onpointerleave=()=>tip()}
 
 /* ---------- Python (startPython in common.js) ---------- */
 const BOOT=`
 import json, io, contextlib, traceback, warnings
 import numpy as np
 _R = np.array(_rows, dtype=float)
-def _pick(rows, n_clues):
-    if n_clues not in (2, 57): raise ValueError("n_clues must be 2 or 57")
-    c = rows[:, [51, 55]] if n_clues == 2 else rows[:, :57]
-    return c.copy(), rows[:, 57].astype(int)
-def old_messages(n_clues=2):
-    return _pick(_R[1000:], n_clues)
-def new_messages(n_clues=2):
-    return _pick(_R[:1000], n_clues)
-_GV, _GU = np.meshgrid(_gv, _gu, indexing="ij")
-_GRID = np.column_stack([10 ** _GU.ravel() - 1, 10 ** _GV.ravel() - 1])
+_NAMES = list(_names); _LO = list(_lo); _HI = list(_hi)
+_LAST = [51, 55]
+def _cols(chosen):
+    if isinstance(chosen, str) and chosen == "all": return list(range(57))
+    if isinstance(chosen, str): chosen = [chosen]
+    cols = []
+    for k in chosen:
+        if k not in _NAMES: raise ValueError("Unknown clue %r. The 57 clues are: %s" % (k, ", ".join(_NAMES)))
+        if _NAMES.index(k) in cols: raise ValueError("The clue %r is chosen twice" % k)
+        cols.append(_NAMES.index(k))
+    if not cols: raise ValueError("chosen needs at least one clue")
+    return cols
+def _pick(rows, chosen):
+    global _LAST
+    _LAST = _cols(chosen)
+    return rows[:, _LAST].copy(), rows[:, 57].astype(int)
+def old_messages(chosen="all"):
+    return _pick(_R[1000:], chosen)
+def new_messages(chosen="all"):
+    return _pick(_R[:1000], chosen)
+def _grid(cols):
+    a, b = cols
+    gu = [_LO[a] + i * (_HI[a] - _LO[a]) / 56 for i in range(57)]
+    gv = [_LO[b] + j * (_HI[b] - _LO[b]) / 40 for j in range(41)]
+    GV, GU = np.meshgrid(np.array(gv), np.array(gu), indexing="ij")
+    return np.column_stack([10 ** GU.ravel() - 1, 10 ** GV.ravel() - 1])
 def _prob(a, n):
     a = np.asarray(a, float).reshape(-1)
     if a.size != n: raise ValueError("spam_probability(c) must return one probability per e-mail")
@@ -399,8 +446,9 @@ def _run(src):
             th = float(env["threshold"])
             if not 0 < th < 1: raise ValueError("threshold must be between 0 and 1")
             p = _prob(f(c), len(c))
-            grid = _prob(f(_GRID), len(_GRID)) if c.shape[1] == 2 else None
-        return json.dumps({"s": s.tolist(), "p": p, "grid": grid, "th": th, "n": int(c.shape[1]), "out": out.getvalue()[:4000]})
+            cols = list(_LAST) if len(_LAST) == c.shape[1] else None
+            grid = _prob(f(_grid(cols)), 57 * 41) if cols and len(cols) == 2 else None
+        return json.dumps({"s": s.tolist(), "p": p, "grid": grid, "cols": cols, "th": th, "n": int(c.shape[1]), "out": out.getvalue()[:4000]})
     except SyntaxError as e:
         return json.dumps({"error": "Line %s: %s" % (e.lineno, e.msg), "out": out.getvalue()[:4000]})
     except BaseException as e:
@@ -409,31 +457,44 @@ def _run(src):
 `;
 let py=null,deb=0;
 const state=s=>$('state').textContent=s;
-function startPy(){py=startPython({boot:BOOT,globals:{_rows:ROWS,_gu:GU,_gv:GV},state,
+function startPy(){py=startPython({boot:BOOT,globals:{_rows:ROWS,_names:NAMES,_lo:LO,_hi:HI},state,
  dead:()=>{$('run').disabled=true;state('Python could not load here, so edits to the code will not run. The sliders still work: the page does the same calculation itself. Try reloading, or another network.')},
  ready:again=>{$('run').disabled=false;if(again)return state('Python is ready again.');state('Python is ready. The charts come from the code below.');runPy()},
  stopped:()=>{const o=$('out');o.hidden=false;o.className='bad';o.textContent='Stopped after 10 seconds. Is there a loop that never ends? Python is restarting; change the code before you run it again.';$('run').textContent='Run'},
  result:r=>{$('run').disabled=false;$('run').textContent='Run';const o=$('out');
   o.hidden=false;o.className=r.error?'bad':'';o.textContent=(r.out||'')+(r.error?r.error+'\nThe charts still show the last run that worked.':'')||'Done. Nothing was printed.';
-  if(r.error)return;R={...r,c2:pick(NEW,2),by:'python'};isPlainRun=isPlain();draw()}})}
+  if(r.error)return;R={...r,ax:r.grid&&r.cols&&r.cols.length===2?axes(r.cols):null,by:'python'};isPlainRun=isPlain();draw()}})}
 function runPy(){if(!py||!py.ready)return;py.run(code.value);$('run').disabled=true;$('run').textContent='Running'}
 /* A slider move draws at once with the page's own copy of the calculation, then Python confirms it. */
 function compute(){if(!ROWS)return;if(isPlain()&&legal(P)){R=model(P);isPlainRun=true;draw()}clearTimeout(deb);deb=setTimeout(()=>{if(py&&py.ready)runPy()},250)}
-$('run').onclick=()=>{Object.assign(P,readIn(code.value));sync();runPy()};
+$('run').onclick=()=>{Object.assign(P,readIn(code.value));const c=readChosen(code.value);if(c&&colsOf(c)){P.chosen=c;if(c!=='all')lastList=[...c]}sync();drawPick();runPy()};
 code.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(!$('run').disabled)$('run').click()}};
-$('reset').onclick=()=>{Object.assign(P,DEF);code.value=template(P);$('out').hidden=true;sync();compute()};
+$('reset').onclick=()=>{Object.assign(P,DEF,{chosen:[...DEFAULT_CHOSEN]});lastList=[...DEFAULT_CHOSEN];code.value=template(P);$('out').hidden=true;sync();drawPick();compute()};
+
+/* ---------- the clues: checkboxes linked to the line "chosen = [...]" ---------- */
+let lastList=[...DEFAULT_CHOSEN];
+function drawPick(){if(!NAMES.length)return;const all=P.chosen==='all',list=all?lastList:P.chosen,names=[...SHORT,...list.filter(n=>!SHORT.includes(n))];
+ $('pickall').checked=all;
+ $('picklist').innerHTML=names.map(n=>`<label><input type="checkbox" value="${esc(n)}"${all||list.includes(n)?' checked':''}${all?' disabled':''}>${esc(label(NAMES.indexOf(n)))}</label>`).join('')}
+const setPick=c=>{if(c!=='all')lastList=[...c];P.chosen=c;code.value=setChosen(code.value,c);drawPick();compute()};
+$('picklist').onchange=e=>{const n=e.target.value;let c=P.chosen==='all'?[...lastList]:[...P.chosen];
+ if(e.target.checked){if(!c.includes(n))c.push(n)}else{c=c.filter(x=>x!==n);if(!c.length){e.target.checked=true;return}}setPick(c)};
+$('pickall').onchange=e=>setPick(e.target.checked?'all':[...lastList]);
+$('use2').onclick=()=>setPick([...DEFAULT_CHOSEN]);$('use57').onclick=()=>setPick('all');
 $('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText(`# old_messages() and new_messages() are supplied by the guide. To run this elsewhere, download
-# spambase.data from https://archive.ics.uci.edu/dataset/94/spambase (CC BY 4.0), then keep the next lines.
+# spambase.data and spambase.names from https://archive.ics.uci.edu/dataset/94/spambase (CC BY 4.0), then keep the next lines.
 import numpy as np
 _rows = np.loadtxt("spambase.data", delimiter=",")
 _rows = _rows[np.random.default_rng(2027).permutation(len(_rows))]  # the guide's order
-def _pick(rows, n_clues):
-    c = rows[:, [51, 55]] if n_clues == 2 else rows[:, :57]
-    return c, rows[:, 57].astype(int)
-def old_messages(n_clues=2):
-    return _pick(_rows[1000:], n_clues)
-def new_messages(n_clues=2):
-    return _pick(_rows[:1000], n_clues)
+_names = [line.split(":")[0].replace("word_freq_", "").replace("char_freq_", "").replace("capital_run_length_", "capitals_")
+          for line in open("spambase.names") if line[:5] in ("word_", "char_", "capit")]
+def _pick(rows, chosen):
+    cols = list(range(57)) if chosen == "all" else [_names.index(k) for k in chosen]
+    return rows[:, cols], rows[:, 57].astype(int)
+def old_messages(chosen="all"):
+    return _pick(_rows[1000:], chosen)
+def new_messages(chosen="all"):
+    return _pick(_rows[:1000], chosen)
 
 `+code.value);b.textContent='Copied'}catch(x){code.select();b.textContent='Press Ctrl or Cmd + C'}setTimeout(()=>b.textContent='Copy the code',2000)};
 
@@ -451,7 +512,7 @@ $('calmSpam').onclick=()=>{$('askE').value=0;$('askC').value=4;if(R)ask()};
 if(innerWidth<700)$('codebox').open=false;
 sync();drawS();state('Loading the e-mails…');
 fetch('data/spambase.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
- ROWS=j.rows;NEW=ROWS.slice(0,1000);OLD=ROWS.slice(1000);
+ ROWS=j.rows;NEW=ROWS.slice(0,1000);OLD=ROWS.slice(1000);NAMES=j.names.slice(0,57).map(shortName);setAxes();drawPick();
  $('rows').innerHTML=OLD.slice(0,6).map((r,i)=>`<tr><td>${i+1}</td><td>${r[51]}</td><td>${r[55]}</td><td>${r[57]?'spam':'real'}</td></tr>`).join('');
  R=model(P);const ro=new ResizeObserver(()=>draw());['strip','map','far','sshape'].forEach(i=>ro.observe($(i)));draw();
  state('Python has not started yet.');setTimeout(startPy,600)
